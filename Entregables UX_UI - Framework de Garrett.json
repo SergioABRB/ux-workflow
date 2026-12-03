@@ -1,0 +1,755 @@
+{
+  "name": "Entregables UX/UI - Framework de Garrett",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Entregables UX/UI - Framework de Garrett",
+        "formDescription": "Rellena los datos del proyecto: se insertan automáticamente en los prompts de las fases 1, 2 y 3.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre del producto / proyecto",
+              "fieldName": "producto",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Agencia / consultora",
+              "fieldName": "agencia",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Cliente",
+              "fieldName": "cliente",
+              "placeholder": "Si se deja vacío se usa el nombre del producto"
+            },
+            {
+              "fieldLabel": "Sector de mercado",
+              "fieldName": "sector",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tipo de solución",
+              "fieldName": "tipo_solucion",
+              "placeholder": "App / Web / Portal / otro",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Plazo del MVP",
+              "fieldName": "plazo_mvp",
+              "placeholder": "Ejemplo: 3 meses",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Equipo",
+              "fieldName": "equipo",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Fecha",
+              "fieldType": "date",
+              "fieldName": "fecha",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Versión",
+              "fieldName": "version",
+              "placeholder": "v1.0"
+            },
+            {
+              "fieldLabel": "Resumen del encargo (1 línea)",
+              "fieldName": "resumen",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Web o plataforma del cliente",
+              "fieldName": "web",
+              "placeholder": "URL o dejar vacío si no aplica"
+            },
+            {
+              "fieldLabel": "Restricciones de partida",
+              "fieldType": "textarea",
+              "fieldName": "restricciones",
+              "placeholder": "Presupuesto / tiempo / stack..."
+            },
+            {
+              "fieldLabel": "Contexto del producto",
+              "fieldType": "textarea",
+              "fieldName": "contexto",
+              "placeholder": "Objetivos, usuarios, problema, alcance...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Nº de User Flows (fase 3)",
+              "fieldType": "number",
+              "fieldName": "n_flujos",
+              "placeholder": "Por defecto 1"
+            },
+            {
+              "fieldLabel": "Nº de Happy Paths (fase 3)",
+              "fieldType": "number",
+              "fieldName": "n_happy_paths",
+              "placeholder": "Por defecto 3"
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Iniciar fase 1",
+          "path": "ux-garrett-entregables"
+        }
+      },
+      "id": "7c877bcd-d917-419e-84cd-2d0472378ca2",
+      "name": "Brief del producto",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "52c2223a-22f9-4066-9374-969c6c026ef2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Brief del producto').item.json;\nconst fecha = f.fecha || new Date().toISOString().slice(0, 10);\nconst year = String(fecha).slice(0, 4);\nconst v = {\n  AGENCY: f.agencia, CLIENT: f.cliente || f.producto, PROJECTNAME: f.producto, PROJECT_NAME: f.producto,\n  SECTOR: f.sector, MARKET_SECTOR: f.sector, SOLUTIONTYPE: f.tipo_solucion, MVPDEADLINE: f.plazo_mvp,\n  TEAM: f.equipo, DATE: fecha, YEAR: year, VERSION: f.version || 'v1.0',\n  PROJECTBRIEF: f.resumen, PROJECT_BRIEF: f.resumen, WEBSITE: f.web || 'no aplica',\n  CONSTRAINTS: f.restricciones || 'ninguno', PRODUCT_CONTEXT: f.contexto,\n  N_USER_FLOWS: f.n_flujos || '1', N_HAPPY_PATHS: f.n_happy_paths || '3',\n};\nconst TEMPLATE = \"Eres un experto en UX Research, consultoría estratégica y desarrollo frontend. Tu tarea es generar UN ÚNICO documento HTML completo, auto-contenido y listo para imprimir como PDF (A4 apaisado), que reúne el **desk research (diagnóstico)** y el **informe de UX Research** del proyecto.\\n\\nEl documento debe seguir EXACTAMENTE el sistema de diseño, clases CSS, variables y estructura definidos en el fichero de plantillas de referencia adjunto (`ux-templates-fase-1.html`). No inventes clases nuevas ni cambies los estilos. Rellena los `{{PLACEHOLDERS}}` con contenido coherente con los PARÁMETROS y el PRODUCT_CONTEXT indicados abajo.\\n\\n> El fichero `ux-templates-fase-1.html` usa UN ÚNICO sistema visual unificado:\\n> - **Tipografía:** Inter en todo el documento (embebida vía `@font-face` en base64 + enlace de respaldo a Google Fonts). No uses ninguna otra familia.\\n> - **Paleta:** Azul Pizarra Oscuro `#1E293B` (principal) · Violeta Estratégico `#534AB7` (secundario) · Cian Tecnológico `#06B6D4` (acento) · Blanco Marfil Suave `#F8F7F4` (fondo).\\n> - Las cuatro plantillas de diagnóstico (R1, R2, R3, R4) usan un sub-sistema propio aislado bajo el contenedor `.dr-scope`, ya armonizado con la misma paleta y tipografía. Respeta sus clases tal cual.\\n>\\n> Todo el documento comparte tipografía y paleta. No reintroduzcas fuentes serif ni colores cálidos.\\n\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n## CÓMO USAR ESTE PROMPT\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n\\n1. Edita SOLO el bloque \\\"PARÁMETROS DEL PROYECTO\\\" de abajo (es lo único que se rellena a mano).\\n2. Adjunta el fichero `ux-templates-fase-1.html`.\\n3. Envía. El agente investigará (desk research en la web si dispone de la herramienta) y devolverá un único HTML con TODAS las páginas rellenas, listo para abrir e imprimir (Imprimir → orientación apaisada → A4 → márgenes Ninguno → activar \\\"Gráficos de fondo\\\" → Guardar como PDF).\\n\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n## PARÁMETROS DEL PROYECTO\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n\\nAGENCY            = \\\"{{AGENCY}}\\\"          ← agencia / consultora que firma el informe\\nPROJECT_NAME      = \\\"{{PROJECT_NAME}}\\\"    ← nombre del proyecto / producto\\nCLIENT            = \\\"{{CLIENT}}\\\"          ← cliente (si no hay otro, usa PROJECT_NAME)\\nPROJECT_BRIEF     = \\\"{{PROJECT_BRIEF}}\\\"   ← descripción del encargo en 1 línea (qué nos pide o qué investigamos)\\nWEBSITE           = \\\"{{WEBSITE}}\\\"         ← URL o plataforma del cliente (o \\\"no aplica\\\")\\nMARKET_SECTOR     = \\\"{{MARKET_SECTOR}}\\\"   ← sector / área de negocio\\nCONSTRAINTS       = \\\"{{CONSTRAINTS}}\\\"     ← contexto y restricciones de partida (presupuesto / tiempo / stack…) o \\\"ninguno\\\"\\nRESEARCH_TYPE     = \\\"UX Research\\\"\\nTEAM              = \\\"{{TEAM}}\\\"\\nDATE              = \\\"{{DATE}}\\\"\\nYEAR              = \\\"{{YEAR}}\\\"\\n\\nN_PERSONAS        = 3   ← número de User Personas\\nN_JOURNEYS        = 3   ← número de User Journeys (= N_PERSONAS)\\nN_EPICS           = 4   ← número de Épicas de User Stories (1 página por épica, 4-6 historias cada una)\\nN_BRANDS          = 6   ← marcas para el benchmarking (máximo 6)\\n\\nPRODUCT_CONTEXT = \\\"\\\"\\\"\\n{{PRODUCT_CONTEXT}}\\n\\\"\\\"\\\"\\n\\n**Mapeo de tokens de la PORTADA** (`.cover`):\\n- `{{RESEARCH_TYPE}}` = RESEARCH_TYPE · `{{YEAR}}` = YEAR · `{{TEAM}}` = TEAM · `{{DATE}}` = DATE · `{{PROJECT_NAME}}` = PROJECT_NAME.\\n- `{{TITLE_LINE_1}}` / `{{TITLE_LINE_2}}` / `{{TITLE_LINE_3}}` = título del entregable repartido en 3 líneas cortas (la línea 2 se resalta en cian automáticamente; ponla en la palabra clave). Ej.: \\\"Informe de\\\" / \\\"UX Research\\\" / \\\"{{PROJECT_NAME}}\\\".\\n- `{{SUBTITLE}}` = una frase (≤ 12 palabras) que resuma el alcance del informe.\\n- `{{N_PERSONAS}}`, `{{N_JOURNEYS}}`, `{{N_BRANDS}}`, `{{N_STORY_PAGES}}` = valores numéricos reales (N_STORY_PAGES = N_EPICS).\\n\\n**Mapeo de tokens del Desk Research** (rellénalos con los parámetros de arriba, en R1/R2/R3/R4):\\n`{{AGENCIA}}` = AGENCY · `{{CLIENTE}}` = CLIENT · `{{PROYECTO}}` = PROJECT_NAME · `{{SECTOR}}` = MARKET_SECTOR · `{{FECHA}}` = DATE.\\n> El campo \\\"Proyecto\\\" del masthead es corto: usa PROJECT_NAME (nombre breve), no el brief largo. El brief se desarrolla en el cuerpo de R1.\\n\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n## ESTRUCTURA DEL DOCUMENTO\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n\\nEl documento empieza por la PORTADA y luego encadena las secciones. Cada página lleva `class=\\\"page-break\\\"`. Orden:\\n\\n  1 portada\\n  + 4 páginas de desk research:  R1 Radiografía · R2 Objetivos de negocio · R3 Matriz de oportunidades · R4 Brechas, riesgos y preguntas\\n  + 1 divisor \\\"Insights & Oportunidades\\\"\\n  + 1 página de Insights\\n  + 1 divisor \\\"User Personas\\\"\\n  + N_PERSONAS páginas de persona\\n  + 1 divisor \\\"User Journeys\\\"\\n  + N_JOURNEYS páginas de journey\\n  + 1 divisor \\\"User Stories\\\"\\n  + N_EPICS páginas de épica (una por épica)\\n  + 1 divisor \\\"Benchmarking\\\"\\n  + N_BRANDS páginas de ficha de marca\\n  + 1 página de tabla comparativa\\n\\n> La portada ya es la primera página y NO va precedida de ningún divisor. Las cuatro páginas de desk research (R1/R2/R3/R4) van directamente tras la portada, sin divisor previo.\\n\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n## REGLAS DE GENERACIÓN\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n\\n### GENERALES\\n- El HTML final incluye en un único bloque `<style>` el CSS COMPLETO del fichero `ux-templates-fase-1.html`. **Conserva** el `@font-face` de Inter (embebido en base64) y TODAS las reglas `.dr-scope …`: son necesarias para las páginas de desk research. (El fichero de referencia ya NO contiene estilos `.ref-nav`, `.ref-section-title` ni `.ref-section-desc`; si por cualquier motivo aparecieran, no los incluyas.)\\n- Conserva el enlace de respaldo a Google Fonts de Inter: `<link href=\\\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap\\\" rel=\\\"stylesheet\\\"/>`. No añadas otras familias.\\n- Cada página ocupa exactamente 297×210mm (A4 landscape) delimitada por `class=\\\"page-break\\\"`.\\n- No uses JavaScript, animaciones, transiciones, `:hover` ni `contenteditable` en el documento final.\\n- `print-color-adjust: exact` y `@page { size: A4 landscape; margin: 0; }` ya están en el CSS; no los repitas.\\n- No dejes ningún `{{PLACEHOLDER}}` sin sustituir.\\n\\n### INVESTIGACIÓN (aplica a todo el documento)\\n- Usa **datos reales y contrastables** del cliente, su sector y su competencia (busca en la web si dispones de la herramienta). No inventes cifras: si un dato no es verificable, trátalo como hipótesis o llévalo a la sección de brechas (R4).\\n- Donde falten datos primarios, formula **hipótesis** basadas en el mercado y el público objetivo general.\\n- Foco: producto digital, UX y eficiencia operativa (sin branding, naming ni marketing). Tono profesional, directo, analítico, sin relleno.\\n\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n### DESK RESEARCH — PÁGINAS R1, R2, R3, R4  (sistema `.dr-scope`)\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n\\nEstas cuatro páginas usan el sub-sistema visual aislado bajo `.dr-scope` (misma tipografía Inter y misma paleta del documento). Estructura de cada una:\\n`<div class=\\\"dr-scope page-break\\\"><main class=\\\"sheet\\\"> … </main></div>`.\\n\\n**Reglas comunes a R1/R2/R3/R4:**\\n- Sustituye en la cabecera (masthead) los tokens `{{AGENCIA}}`, `{{CLIENTE}}`, `{{PROYECTO}}`, `{{SECTOR}}` y `{{FECHA}}` según el mapeo de arriba.\\n- Sustituye los textos de ejemplo con clase `hint` por contenido real y **elimina la clase `hint`** de esos elementos (así el texto pasa a contraste pleno). Conserva `hint` solo en campos que dejes deliberadamente vacíos.\\n- Las cuatro páginas van numeradas en secuencia: R1 = \\\"01 · Diagnóstico inicial\\\", R2 = \\\"02 · Alineación estratégica\\\", R3 = \\\"03 · Oportunidades y soluciones\\\", R4 = \\\"04 · Cierre y kick-off\\\" (kicker y número grande de fondo). Los pies de página van 1 / 4, 2 / 4, 3 / 4 y 4 / 4. No alteres esa numeración.\\n- Una sola página apaisada por fichero: si un texto es largo, resúmelo para que no desborde a una segunda página.\\n- No toques el `<style>`, las clases ni la estructura; solo sustituyes contenido de texto y, donde proceda, la clase del badge.\\n\\n**Etiquetas (badges) del desk research — usa la clase correcta según el valor.** Cambia tanto la clase del `<span class=\\\"badge …\\\">` como su texto:\\n- Severidad del problema (R1): `b-alert` = Crítico · `b-warn` = Relevante · `b-accent` = A explorar.\\n- Conflicto del stakeholder (R2): `b-alert` = Conflicto · `b-warn` = A vigilar · `b-pos` = Sin conflicto.\\n- Prioridad del objetivo (R2, tabla): `b-alert` = Crítica · `b-warn` = Alta · `b-accent` = Media · `b-pos` = Baja.\\n- Impacto de la solución (R3): `b-accent` = Alto · `b-warn` = Medio · `b-pos` = Bajo.\\n- Complejidad de la solución (R3): `b-pos` = Baja · `b-warn` = Media · `b-alert` = Alta.\\n- Severidad del riesgo (R4): `b-alert` = Alto · `b-warn` = Medio · `b-pos` = Bajo.\\n\\n**R1 · Radiografía del cliente.** Rellena la radiografía (modelo de negocio, mercado/geografía, producto digital, canales clave, \\\"quién es y qué hace\\\", propuesta de valor actual y madurez digital observada). Después, **3 problemas/necesidades** (bloques `<article class=\\\"prob\\\">`), cada uno con su título, su descripción, su **impacto en negocio/usuario**, su **oportunidad asociada** y su badge de severidad. Sustituye también los placeholders de ejemplo del tipo `{{B2C / B2B / marketplace…}}`.\\n\\n**R2 · Objetivos de negocio.** Tres columnas + una tabla a ancho completo:\\n- (A) **Propósito del negocio** (`.facts`): dos campos — *Razón de existencia del producto* (qué problema resuelve y para quién) y *Objetivo estratégico* (meta de negocio a la que sirve).\\n- (B) **Descubrimiento de stakeholders** (`.risks` / `.risk`): un bloque por stakeholder con *Nombre · Rol* en `.rt`, su badge de conflicto, y dos líneas con `.mk` — *Objetivo:* (qué espera del producto) y *Conflicto:* (objetivo con el que choca y por qué; “ninguno declarado” si no hay). Recomendado 3–4 stakeholders; duplica `<div class=\\\"risk\\\">` para añadir más.\\n- (C) **Criterios de éxito** (`.facts`): tres campos — *Cuantitativos* (métricas con meta), *Cualitativos* (señales de calidad percibida) y *Perspectiva del usuario esperada* (qué podrá hacer o sentir el usuario).\\n- **Entrega de objetivos por prioridad** (tabla `.matrix` a ancho completo, 4 columnas: `#`, *Objetivo*, *Criterio de éxito asociado*, *Prioridad*): lista los objetivos **en orden de prioridad** y asigna el badge de prioridad a cada fila. Recomendado 3–5 filas.\\n\\n**R3 · Matriz de oportunidades.** **5 soluciones** digitales concretas y accionables, **sin depender de grandes equipos de desarrollo**, escalables, rentables y **ejecutables en menos de 3 meses**. Para cada fila de la tabla `.matrix`: la solución específica, la **heurística o principio UX** que resuelve, y los badges de **impacto** y **complejidad**. Mantén 5 filas.\\n\\n**R4 · Brechas, riesgos y preguntas.** Tres columnas: (A) **brechas de información** no públicas que requieren validación humana; (B) **riesgos del proyecto** con badge de severidad y su mitigación; (C) **cuestionario de alineación** de **5–7 preguntas** para la primera reunión con el cliente.\\n\\n> Puedes duplicar o eliminar los bloques marcados con `<!-- BLOQUE REPETIBLE -->` para ajustar el número de hallazgos / soluciones / preguntas.\\n\\n### INSIGHTS & OPORTUNIDADES (1 página)\\nResumen ejecutivo coherente con el desk research y el PRODUCT_CONTEXT. La página usa la clase `.insights-page` (tema oscuro, fondo azul pizarra). Estructura:\\n- Meta strip: PROJECT_NAME, CLIENT (igual que PROJECT_NAME si no hay otro), TEAM, DATE, VERSION (v1.0).\\n- Grid 4×2 con las 8 secciones numeradas. Cada sección con 3-5 puntos en `<ul><li>`:\\n  01 Objetivo · 02 Metodología · 03 Hallazgos (4 hechos concretos) · 04 Oportunidades (3) · 05 Riesgos (3) · 06 Recomendaciones (3) · 07 Impacto esperado (3) · 08 Siguientes pasos (3, con responsable y plazo).\\n- Textos concisos: máximo 15 palabras por punto.\\n\\n### USER PERSONAS\\nGenera N_PERSONAS perfiles distintos y coherentes con PRODUCT_CONTEXT:\\n- Nombre, apellidos, profesión, edad, sexo y estado civil distintos entre personas.\\n- Color de acento del sidebar por persona (inline en borde del avatar, verbatim y nombre), derivado de la paleta del documento:\\n    Persona 1: #534AB7 · 2: #06B6D4 · 3: #0E9488 · 4: #7C5CFF · 5: #0369A1\\n- 4 Pain Points, 4 Motivaciones, 4 Necesidades, 4 Comportamientos por persona.\\n- Verbatim: frase literal en primera persona, entre comillas, creíble.\\n- Descripción: párrafo de 4-5 líneas que contextualiza su vida profesional y personal.\\n\\n### USER JOURNEYS\\nUna página por persona, en el mismo orden. Para cada journey:\\n- Scenario: acción concreta de esa persona con el producto.\\n- 6 etapas con nombres relevantes para ese escenario.\\n- Acciones (fila 1): qué hace la persona en cada etapa (2-3 líneas por celda).\\n- Puntos de contacto (fila 2): 2 chips por etapa con dispositivo/canal. `class=\\\"j-chip j-chip-touch\\\"`.\\n- Emociones (fila 3): curva SVG con estas reglas técnicas:\\n    · `viewBox=\\\"0 0 760 62\\\"`, `preserveAspectRatio=\\\"none\\\"`\\n    · Eje Y: 15=Alta, 31=Media, 47=Baja\\n    · Posición X de cada punto: e1=63, e2=190, e3=317, e4=443, e5=570, e6=697\\n    · El `<path>` es una curva bezier suave que pasa por los 6 puntos (cx, cy).\\n    · La ruta de relleno cierra con `L 697,62 L 63,62 Z`\\n    · Color de la curva = color de acento de esa persona (mismas secuencias que en Personas).\\n    · ID del gradiente SVG: `g1` para journey 1, `g2` para journey 2, etc.\\n    · Etiqueta emocional: si cy ≤ 25 colocar label en cy-4; si cy ≥ 40 colocar en cy+9.\\n- Problemas (fila 4): pain point específico de esa etapa. `class=\\\"j-chip j-chip-pain\\\"`.\\n- Oportunidades (fila 5): mejora accionable. `class=\\\"j-chip j-chip-oppo\\\"`.\\n\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n### USER STORIES — ÉPICAS CON SUS HISTORIAS EN ÁRBOL (JERÁRQUICO)\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n- Una página por épica. Cada página usa la clase `.stories-page`.\\n- Cada épica se representa como un **árbol**: una **fila raíz** (`.st-epic-row`) es el **nodo padre** (la épica) y de ella cuelgan sus historias como **nodos hijos**, conectadas con `├─` / `└─`. Una épica puede tener **una o varias** historias (si tiene una sola, esa fila usa `└─`).\\n- Definir N_EPICS épicas que cubran las necesidades de TODAS las personas. Ejemplos según contexto: Onboarding, Facturación, CRM/Leads, Contratos, Dashboard, Integraciones, Fiscal, Notificaciones, etc.\\n- Cada épica tiene 4-6 historias. Total ≥ N_EPICS × 4.\\n- IDs correlativos GLOBALES: US-01, US-02… (no reiniciar por épica).\\n\\n**Color de épica — UNA sola declaración por página.** Define las 3 variables CSS en el atributo `style` de `.stories-page` (NO repitas el color en cada elemento: la banda, el título, el badge de épica y los conectores del árbol lo leen automáticamente). Secuencia derivada de la paleta del documento:\\n```\\nE-01  --epic-color:#534AB7;--epic-bg:rgba(83,74,183,0.08);--epic-border:rgba(83,74,183,0.3)\\nE-02  --epic-color:#06B6D4;--epic-bg:rgba(6,182,212,0.08);--epic-border:rgba(6,182,212,0.3)\\nE-03  --epic-color:#0E9488;--epic-bg:rgba(14,148,136,0.08);--epic-border:rgba(14,148,136,0.3)\\nE-04  --epic-color:#7C5CFF;--epic-bg:rgba(124,92,255,0.08);--epic-border:rgba(124,92,255,0.3)\\nE-05  --epic-color:#0369A1;--epic-bg:rgba(3,105,161,0.08);--epic-border:rgba(3,105,161,0.3)\\nE-06  --epic-color:#334155;--epic-bg:rgba(51,65,85,0.08);--epic-border:rgba(51,65,85,0.3)\\n```\\n\\n**Estructura de cada página de épica:**\\n```html\\n<div class=\\\"stories-page page-break\\\"\\n     style=\\\"--epic-color:#534AB7;--epic-bg:rgba(83,74,183,0.08);--epic-border:rgba(83,74,183,0.3)\\\">\\n  <div class=\\\"st-topbar\\\">\\n    <div class=\\\"st-epic-band\\\"></div>\\n    <div class=\\\"st-topbar-inner\\\">\\n      <div class=\\\"st-topbar-left\\\">\\n        <span class=\\\"st-eyebrow\\\">User Stories · 01/04</span>\\n        <span class=\\\"st-title\\\"><span>Nombre de la épica</span></span>\\n      </div>\\n      <div class=\\\"st-epic-meta\\\">\\n        <span class=\\\"st-epic-id\\\">E-01</span>\\n        <span class=\\\"st-epic-desc\\\">Descripción breve de qué agrupa esta épica</span>\\n        <span class=\\\"st-badge\\\">{{PROJECT_NAME}}</span>\\n      </div>\\n    </div>\\n  </div>\\n\\n  <div class=\\\"st-table-wrap\\\">\\n  <table class=\\\"st-table\\\">\\n    <thead>\\n      <tr><th>ID</th><th>Historia de usuario</th><th>Prioridad</th><th>Criterios de aceptación</th><th>Estado</th></tr>\\n    </thead>\\n    <tbody>\\n      <!-- NODO RAÍZ: la épica (una fila que ocupa las 5 columnas) -->\\n      <tr class=\\\"st-epic-row\\\">\\n        <td colspan=\\\"5\\\">\\n          <span class=\\\"st-epic-node\\\">E-01</span>\\n          <span class=\\\"st-epic-node-name\\\">Nombre de la épica</span>\\n          <span class=\\\"st-epic-node-count\\\">5 historias</span>\\n        </td>\\n      </tr>\\n\\n      <!-- HIJA: usar \\\"├─\\\" en todas las historias menos la última -->\\n      <tr class=\\\"st-story-row\\\">\\n        <td><span class=\\\"st-tree\\\">├─</span><span class=\\\"st-us-id\\\">US-01</span></td>\\n        <td>\\n          <span class=\\\"role\\\">Como [rol], </span>\\n          <span class=\\\"action\\\">quiero [acción] </span>\\n          <span class=\\\"benefit\\\">para [beneficio].</span>\\n        </td>\\n        <td><span class=\\\"priority-must\\\">Must have</span></td>\\n        <td>· Criterio 1<br>· Criterio 2<br>· Criterio 3</td>\\n        <td><span class=\\\"status-todo\\\">Por hacer</span></td>\\n      </tr>\\n\\n      <!-- … 2-4 filas .st-story-row más … -->\\n\\n      <!-- ÚLTIMA HIJA: usar \\\"└─\\\" para cerrar el árbol -->\\n      <tr class=\\\"st-story-row\\\">\\n        <td><span class=\\\"st-tree\\\">└─</span><span class=\\\"st-us-id\\\">US-05</span></td>\\n        <td>\\n          <span class=\\\"role\\\">Como [rol], </span>\\n          <span class=\\\"action\\\">quiero [acción] </span>\\n          <span class=\\\"benefit\\\">para [beneficio].</span>\\n        </td>\\n        <td><span class=\\\"priority-nice\\\">Nice to have</span></td>\\n        <td>· Criterio 1<br>· Criterio 2</td>\\n        <td><span class=\\\"status-in-progress\\\">En progreso</span></td>\\n      </tr>\\n    </tbody>\\n  </table>\\n  </div>\\n  <div class=\\\"page-footer-light\\\">E-01 · Nombre épica · {{PROJECT_NAME}}</div>\\n</div>\\n```\\n\\n**Reglas de contenido de las historias:**\\n- Formato obligatorio: Como [rol concreto], quiero [funcionalidad específica] para [beneficio medible].\\n- El nodo raíz `.st-epic-row` repite el ID y el nombre de la épica y muestra el recuento de historias (`N historias`).\\n- Conectores del árbol: `├─` para toda historia salvo la última de la épica; `└─` para la última (o única).\\n- Prioridad MoSCoW: 40% must / 40% should / 20% nice → `priority-must` / `priority-should` / `priority-nice`.\\n- Criterios de aceptación: 2-4 por historia, redactados como condiciones verificables.\\n- Estado: \\\"Por hacer\\\" (`status-todo`) o \\\"En progreso\\\" (`status-in-progress`).\\n- La columna \\\"Área\\\" NO aparece: está implícita en el nombre de la épica.\\n\\n### BENCHMARKING — FICHAS\\n- Generar N_BRANDS marcas REALES del MARKET_SECTOR indicado.\\n- Secuencia de colores por marca, derivada de la paleta del documento:\\n    Marca 1: #534AB7 · 2: #06B6D4 · 3: #0E9488 · 4: #7C5CFF · 5: #0369A1 · 6: #334155\\n- BRAND_COLOR_BG = rgba del color con opacidad 0.06 · BRAND_COLOR_BORDER = rgba con opacidad 0.3.\\n- Rellenar todos los campos: BIZ_MODEL, VALUE_PROP, TONE (3 adjetivos con ·), TARGET, DEMO, PSYCHO, PERCEPTION, 5 canales de presencia digital con scores 0-100, TOUCH_POINTS, KEY_SERVICES y DIFFERENTIATOR.\\n- Los divisores de benchmarking llevan `class=\\\"dark-section\\\"` en `.section-divider` y `class=\\\"dark\\\"` en `.divider-accent-bar`.\\n\\n### BENCHMARKING — TABLA COMPARATIVA\\n- Una columna por marca, exactamente 11 filas de criterios:\\n    Público objetivo | Propuesta de valor | Modelo de negocio | Tono de comunicación | Percepción de marca | Demográfico clave | Psicográfico clave | Presencia digital destacada | Servicios diferenciadores | Diferencia vs. resto | Gap detectado\\n- Cada celda: máximo 15 palabras, redacción telegráfica.\\n- Encabezados: `<span style=\\\"color:{{COLOR}}\\\">■</span> NombreMarca` (usa el color de marca correspondiente de la secuencia de arriba).\\n\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n## ESTRUCTURA DEL FICHERO HTML FINAL\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n\\n```html\\n<!DOCTYPE html>\\n<html lang=\\\"es\\\">\\n<head>\\n<meta charset=\\\"UTF-8\\\"/>\\n<title>{{PROJECT_NAME}} · UX Research {{YEAR}}</title>\\n<link href=\\\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap\\\" rel=\\\"stylesheet\\\"/>\\n<style>\\n  /* CSS completo de ux-templates-fase-1.html\\n     INCLUYE: @font-face de Inter (base64) + todas las reglas .dr-scope (desk research)\\n     Tipografía única: Inter · Paleta: #1E293B / #534AB7 / #06B6D4 / #F8F7F4 */\\n</style>\\n</head>\\n<body>\\n  <!-- 1  · PORTADA                                    (.cover)            -->\\n  <!-- 2  · R1 RADIOGRAFÍA DEL CLIENTE                  (.dr-scope > .sheet) -->\\n  <!-- 3  · R2 OBJETIVOS DE NEGOCIO                      (.dr-scope > .sheet) -->\\n  <!-- 4  · R3 MATRIZ DE OPORTUNIDADES                  (.dr-scope > .sheet) -->\\n  <!-- 5  · R4 BRECHAS, RIESGOS Y PREGUNTAS             (.dr-scope > .sheet) -->\\n  <!-- 6  · DIVISOR: INSIGHTS & OPORTUNIDADES           (.section-divider)  -->\\n  <!-- 7  · PÁGINA INSIGHTS                             (.insights-page)    -->\\n  <!-- 8  · DIVISOR: USER PERSONAS                      (.section-divider)  -->\\n  <!-- 9  · N_PERSONAS páginas de persona               (.persona-page)     -->\\n  <!-- 10 · DIVISOR: USER JOURNEYS                      (.section-divider)  -->\\n  <!-- 11 · N_JOURNEYS páginas de journey               (.journey-page)     -->\\n  <!-- 12 · DIVISOR: USER STORIES                       (.section-divider)  -->\\n  <!-- 13 · N_EPICS páginas de épica (árbol)            (.stories-page)     -->\\n  <!-- 14 · DIVISOR: BENCHMARKING  (dark-section)       (.section-divider)  -->\\n  <!-- 15 · N_BRANDS páginas de ficha de marca          (.bench-page)       -->\\n  <!-- 16 · TABLA COMPARATIVA                           (.compare-page)     -->\\n</body>\\n</html>\\n```\\n\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n## CHECKLIST ANTES DE ENTREGAR\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n\\n- La PORTADA es la primera página y no va precedida de divisor; las páginas R1/R2/R3/R4 van justo después.\\n- El número de páginas `.page-break` coincide con la fórmula de estructura (incluye las 4 de desk research).\\n- No quedan `{{PLACEHOLDERS}}` sin sustituir (ni los de la portada: TITLE_LINE_1/2/3, SUBTITLE, etc.; ni los del desk research: AGENCIA, CLIENTE, PROYECTO, SECTOR, FECHA; ni los de ejemplo tipo `{{B2C / B2B…}}`).\\n- R1 tiene 3 problemas; R2 tiene los stakeholders y la tabla de objetivos por prioridad; R3 tiene 5 soluciones; R4 tiene 5-7 preguntas.\\n- R2 (Objetivos de negocio) tiene sus tres columnas (Propósito, Stakeholders con badge de conflicto, Criterios de éxito) y la tabla “Entrega de objetivos por prioridad” con su badge de prioridad por fila.\\n- R1/R2/R3/R4 conservan su numeración 01 / 02 / 03 / 04 (kicker y número de fondo) y sus pies 1 / 4 … 4 / 4.\\n- En R1/R2/R3/R4 se han sustituido los textos `hint` por contenido real y se ha eliminado la clase `hint` de esos elementos; los badges usan la clase correcta según su valor.\\n- Toda la tipografía es Inter; no se ha reintroducido ninguna fuente serif ni cálida.\\n- La paleta se mantiene en #1E293B / #534AB7 / #06B6D4 / #F8F7F4 (más los acentos derivados para personas, épicas y marcas).\\n- El CSS final conserva `@font-face` (Inter en base64) y todas las reglas `.dr-scope`; no incluye `.ref-nav`, `.ref-section-title` ni `.ref-section-desc`.\\n- La página de Insights tiene las 8 secciones con contenido real (no placeholders).\\n- Cada épica de User Stories define sus 3 variables (`--epic-color`, `--epic-bg`, `--epic-border`) UNA sola vez en el `style` de `.stories-page`.\\n- Cada página de épica tiene su fila raíz `.st-epic-row` (nodo padre) y sus historias en `.st-story-row` con conectores `├─`/`└─` (la última usa `└─`).\\n- Los IDs de historias son correlativos globales (US-01, US-02…, no reinician por épica).\\n- La tabla de stories tiene 5 columnas (ID, Historia, Prioridad, Criterios, Estado) y NO incluye columna \\\"Área\\\".\\n- Cada journey tiene su gradiente SVG con ID único (g1, g2, g3…).\\n- Los colores de acento siguen la secuencia derivada de la paleta para personas, épicas y marcas.\\n- La tabla comparativa tiene exactamente 11 filas.\\n- Los divisores de benchmarking llevan `class=\\\"dark-section\\\"` y `class=\\\"dark\\\"`.\\n- El CSS incluye `@page { size: A4 landscape; margin: 0; }`.\\n- No hay JavaScript, animaciones, transiciones, `:hover` ni `contenteditable` en el HTML final.\\n\\n<!-- INSTRUCCIONES PARA EXPORTAR A PDF:\\n     1. Abrir en Chrome o Edge.\\n     2. Ctrl+P → Guardar como PDF.\\n     3. Orientación: Apaisado. Tamaño: A4. Márgenes: Ninguno.\\n     4. Activar \\\"Gráficos de fondo\\\" (Background graphics).\\n     5. Guardar. -->\";\nlet prompt = TEMPLATE;\nfor (const [k, val] of Object.entries(v)) {\n  prompt = prompt.split('{{' + k + '}}').join(String(val));\n}\nreturn [{ json: { prompt } }];"
+      },
+      "id": "f5e38aee-5669-4bf4-81ef-a9d435f12069",
+      "name": "Prompt fase 1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/SergioABRB/ux-workflow/main/templates/ux-templates-fase-1.html",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "plantilla_html"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "2fedac61-ee2c-4b99-9b83-4ecc58679fd3",
+      "name": "Descargar plantilla fase 1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $('Prompt fase 1').item.json.prompt }}\n\nProducto: {{ $('Brief del producto').item.json.producto }}\n\nContexto:\n{{ $('Brief del producto').item.json.contexto }}\n\nPlantillas HTML a rellenar:\n{{ $json.plantilla_html }}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "maxTokens": 32000
+        }
+      },
+      "id": "c088a988-fb70-42e4-8a03-dabf138aba9a",
+      "name": "Agente fase 1",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        720,
+        128
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "OwQ6gnILycrynDfW",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1",
+              "name": "entregable_fase1",
+              "type": "string",
+              "value": "={{ $('Agente fase 1').item.json.merged_response }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "65cfc0e3-7d9d-4a77-a899-d8d0da9cd844",
+      "name": "Entregable fase 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1072,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Aprobacion de fase 1",
+        "formDescription": "El entregable de fase 1 esta generado. Revisalo en la ejecucion (campo del nodo anterior) y decide si se pasa a la siguiente fase.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Aprobar"
+                  },
+                  {
+                    "option": "Rechazar"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5554c09e-311f-4ee7-a581-ca16b1a945b5",
+      "name": "Aprobar fase 1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1296,
+        128
+      ],
+      "webhookId": "ba00a620-c921-4077-bfdd-13d70ec3a45c"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.Decision }}",
+              "rightValue": "Aprobar",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4a8f7709-435f-4d04-ac1a-892ea25c22f9",
+      "name": "Fase 1 aprobada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1520,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Brief del producto').item.json;\nconst fecha = f.fecha || new Date().toISOString().slice(0, 10);\nconst year = String(fecha).slice(0, 4);\nconst v = {\n  AGENCY: f.agencia, CLIENT: f.cliente || f.producto, PROJECTNAME: f.producto, PROJECT_NAME: f.producto,\n  SECTOR: f.sector, MARKET_SECTOR: f.sector, SOLUTIONTYPE: f.tipo_solucion, MVPDEADLINE: f.plazo_mvp,\n  TEAM: f.equipo, DATE: fecha, YEAR: year, VERSION: f.version || 'v1.0',\n  PROJECTBRIEF: f.resumen, PROJECT_BRIEF: f.resumen, WEBSITE: f.web || 'no aplica',\n  CONSTRAINTS: f.restricciones || 'ninguno', PRODUCT_CONTEXT: f.contexto,\n  N_USER_FLOWS: f.n_flujos || '1', N_HAPPY_PATHS: f.n_happy_paths || '3',\n};\nconst TEMPLATE = \"Eres un experto en UX Strategy, Content Strategy y definición de alcance digital. Tu tarea es generar UN ÚNICO documento HTML completo, autocontenido y listo para imprimir como PDF, que reúna el análisis de contenido y la definición de alcance de la Fase 2 (Scope) del proyecto.\\n\\nEl documento debe seguir EXACTAMENTE el sistema de diseño, clases CSS, variables, estructura y NOMBRES DE PLACEHOLDER definidos en el fichero de plantilla HTML adjunto para Fase 2 (ux-templates-fase2.html). No inventes clases nuevas. No cambies estilos. No alteres la estructura base. No inventes nombres de placeholder: usa solo los que aparecen en la plantilla. Rellena los PLACEHOLDERS con contenido coherente con los PARÁMETROS DEL PROYECTO y con el INFORME PREVIO DE FASE 1, que será el input principal.\\n\\nEl objetivo es transformar el informe previo en un documento de Scope listo para presentar al cliente y listo para alimentar la siguiente fase: Estructura.\\n\\n────────────────────────────────────\\nCÓMO USAR ESTE PROMPT\\n────────────────────────────────────\\n1. Edita SOLO el bloque PARÁMETROS DEL PROYECTO.\\n2. Adjunta el fichero de plantilla HTML de Fase 2 (ux-templates-fase2.html).\\n3. Adjunta el informe previo generado en Fase 1.\\n4. Envía el prompt.\\n5. El agente devolverá un único HTML final, completo y listo para abrir, revisar e imprimir como PDF.\\n\\n────────────────────────────────────\\nPARÁMETROS DEL PROYECTO\\n────────────────────────────────────\\nEstos valores se sustituyen literalmente en los placeholders de mismo nombre de la plantilla:\\n\\nAGENCY:          [Nombre de la agencia]\\nCLIENT:          [Cliente]\\nPROJECTNAME:     [Nombre del proyecto]\\nSECTOR:          [Sector de mercado]\\nSOLUTIONTYPE:    [App / Web / Portal / otro]\\nMVPDEADLINE:     [Ejemplo: 3 meses]\\nTEAM:            [Equipo]\\nDATE:            [Fecha]\\nYEAR:            [Año]\\nVERSION:         [v1.0]\\nSUBTITLE:        [Frase breve, máx. 12 palabras, que describa el objetivo del entregable]\\n\\nTítulo del documento en portada (la plantilla lo divide en dos líneas para el efecto tipográfico de la cubierta; la segunda línea va resaltada):\\nDOCTITLE_LINE_1: [Definición de alcance]\\nDOCTITLE_LINE_2: [y análisis de contenido]\\n\\nCONTEXTO INTERNO (solo como input para razonar; NO se renderiza, NO tiene placeholder):\\nPROJECTBRIEF:    [Resumen del encargo en 1 línea]\\nWEBSITE:         [URL o no aplica]\\nINPUTDOCUMENT:   [Adjuntar / usar como referencia el informe previo de Fase 1]\\n\\n────────────────────────────────────\\nCONTEXTO\\n────────────────────────────────────\\nNos encontramos en la Fase 2 — Scope (Alcance) del modelo de Jesse James Garrett.\\n\\nGarrett organiza los productos digitales en 5 capas:\\nEstrategia → Alcance → Estructura → Esqueleto → Superficie.\\n\\nLa Fase 1 respondió al por qué existe el producto y documentó hallazgos de investigación, oportunidades, personas, journeys, historias y benchmark.\\nLa Fase 2 debe traducir ese informe previo en:\\n- requisitos funcionales,\\n- requisitos de contenido,\\n- inventario de contenidos,\\n- mapeo de contenidos,\\n- gobernanza de contenidos,\\n- auditoría de calidad,\\n- especificaciones listas para la fase de Estructura.\\n\\nEl análisis de contenido no es toda la fase, sino una parte central dentro de los requisitos de contenido.\\n\\n────────────────────────────────────\\nOBJETIVO DEL DOCUMENTO\\n────────────────────────────────────\\nGenerar un documento HTML único de definición de alcance y análisis de contenido que establezca:\\n- qué debe hacer exactamente la solución digital,\\n- qué contenidos necesita para funcionar,\\n- qué entra en el MVP y qué no,\\n- quién gestiona cada contenido,\\n- qué riesgos y gaps existen,\\n- qué preguntas deben resolverse antes de continuar.\\n\\n────────────────────────────────────\\nREGLAS DE GENERACIÓN — CONTENIDO\\n────────────────────────────────────\\n- Usa EXCLUSIVAMENTE la información procedente del informe previo adjunto.\\n- No inventes funcionalidades, contenidos, roles, integraciones ni capacidades técnicas no respaldadas por el informe.\\n- Todo requisito debe vincularse explícitamente a un objetivo de negocio o necesidad de usuario identificados en el informe.\\n- Diferencia siempre entre:\\n  · Hecho = dato explícito del informe\\n  · Hipótesis = inferencia razonable\\n  · Recomendación = criterio profesional derivado del análisis\\n- Si falta información, regístrala como dato faltante en Supuestos (sección 11) y genera la pregunta correspondiente en Preguntas para el cliente (sección 13).\\n- Prioriza según el plazo máximo de MVP.\\n- Todo lo que no quepa razonablemente en el horizonte MVP debe pasar a Future Opportunities o fuera de alcance actual.\\n- No diseñes interfaces. No generes wireframes. No diseñes navegación. No propongas branding ni naming.\\n- No reescribas copy final de producto: analiza y especifica.\\n- Tono profesional, directo, analítico y sin relleno.\\n\\n────────────────────────────────────\\nREGLAS DE GENERACIÓN — HTML\\n────────────────────────────────────\\n- El HTML final debe ser un único fichero autocontenido.\\n- Debe incluir un único bloque <style> con el CSS COMPLETO E ÍNTEGRO de la plantilla Fase 2 (no recortar tokens ni clases).\\n- No uses JavaScript, animaciones, transiciones ni hover.\\n- No dejes PLACEHOLDERS {{...}} sin sustituir.\\n- No alteres las clases ni la estructura de la plantilla.\\n- Respeta el envoltorio de cada página: portada y divisor usan .cover / .section-divider; toda página de contenido usa <div class=\\\"dr-scope page-break\\\"><main class=\\\"sheet\\\">…</main></div>.\\n- Mantén intactos el masthead (.mast), el bloque de título (.titlewrap con su kicker y bignum) y el footer (.foot) de cada hoja; solo se rellenan sus placeholders.\\n- Para añadir más elementos, DUPLICA los bloques marcados con el comentario \\\"BLOQUE REPETIBLE\\\" / \\\"GRUPO REPETIBLE\\\". Para quitar, elimina el bloque completo. Nunca dejes un placeholder de ejemplo sin datos reales.\\n- Si una sección no cabe en una hoja A4 landscape, duplica la hoja .dr-scope completa (mismo masthead, título y footer) y reparte los elementos. Mantén la numeración del footer (p. ej. \\\"3 / 15\\\").\\n- Si el contenido de un campo es demasiado largo, resume con criterio profesional para preservar la legibilidad de la maqueta.\\n- El documento debe estar listo para exportarse a PDF.\\n\\n────────────────────────────────────\\nREGLAS DE COHERENCIA VISUAL (CLASE CSS ↔ VALOR)\\n────────────────────────────────────\\nLa plantilla codifica el color en la CLASE, no en el texto. Al rellenar, ajusta SIEMPRE la clase para que coincida con el valor textual. Convención heredada: NUNCA se usa rojo; \\\"Crítico\\\"/\\\"Alta\\\" se marca con la clase b-alert (cian).\\n\\n- Prioridad MoSCoW → clase del badge:\\n  · Must  → class=\\\"badge b-must\\\"\\n  · Should → class=\\\"badge b-should\\\"\\n  · Could → class=\\\"badge b-could\\\"\\n  · Won't → class=\\\"badge b-wont\\\"\\n  Aplica a: FS_PRIORITY (sec. 3), CM_PRIORITY (sec. 6), CRS_PRIORITY (sec. 14) y los badges del mapa (sec. 4).\\n\\n- Nivel de confianza → puntos de .conf (tres <i>):\\n  · Alta  → <i class=\\\"d on\\\"></i><i class=\\\"d on\\\"></i><i class=\\\"d on\\\"></i>\\n  · Media → <i class=\\\"d on\\\"></i><i class=\\\"d on\\\"></i><i class=\\\"d\\\"></i>\\n  · Baja  → <i class=\\\"d on\\\"></i><i class=\\\"d\\\"></i><i class=\\\"d\\\"></i>\\n  El texto que sigue ({{FS_CONF}}, {{CR_CONF}}, {{INV_CONF}}, {{GOV_CONF}}) debe decir Alta/Media/Baja en coherencia con los puntos.\\n\\n- Criticidad de inventario (sec. 7) → badge:\\n  · Crítico → b-alert · Relevante → b-warn · Opcional → b-pos\\n\\n- Riesgo de gobernanza (sec. 8, GOV_RISK) y severidad de riesgos (sec. 12, RISK_SEVERITY) → badge:\\n  · Alta/Crítico → b-alert · Media → b-warn · Baja → b-pos\\n\\n- Auditoría de calidad (sec. 9): cada uno de los 6 criterios es un <span class=\\\"rate ok|mid|bad\\\"></span> (sin texto). Ajusta la clase por criterio:\\n  · ok = adecuado · mid = mejorable · bad = deficiente\\n  El veredicto (AUD_VERDICT) usa badge: Apto → b-pos · Requiere mejora → b-warn · Crítico → b-alert.\\n\\n- MoSCoW (sec. 10): etiqueta cada ítem con su naturaleza usando <span class=\\\"tag\\\">[F]</span> (funcional) o <span class=\\\"tag\\\">[C]</span> (contenido). Actualiza los contadores MOSCOW_*_COUNT al número real de ítems de cada cuadrante.\\n\\n────────────────────────────────────\\nESTRUCTURA DEL DOCUMENTO\\n────────────────────────────────────\\nEl documento empieza por la PORTADA y encadena las secciones en este orden exacto:\\n\\n1. PORTADA\\n2. RESUMEN EJECUTIVO\\n3. FUNCTIONAL SPECIFICATIONS\\n4. MAPA DE FUNCIONALIDADES\\n5. CONTENT REQUIREMENTS\\n6. CONTENT MAPPING MATRIX\\n7. INVENTARIO ESTRATÉGICO DE CONTENIDOS\\n8. CONTENT GOVERNANCE MATRIX\\n9. AUDITORÍA DE CALIDAD DE CONTENIDOS\\n10. MATRIZ MoSCoW\\n11. SUPUESTOS Y DATOS FALTANTES\\n12. RIESGOS Y LIMITACIONES\\n13. PREGUNTAS PARA EL CLIENTE\\n14. CONTENT REQUIREMENTS SPECIFICATION (CRS)\\n15. CIERRE / SIGUIENTES PASOS\\n\\nLa portada es la primera página y NO va precedida de divisor.\\nEl DIVISOR de sección de la plantilla es OPCIONAL y repetible: insértalo entre bloques mayores solo si se desea (placeholders: SECTION_NUM, SECTION_LABEL, SECTION_TITLE1, SECTION_TITLE2, SECTION_DESC, SECTION_META_L, SECTION_META_R). No es obligatorio.\\n\\n────────────────────────────────────\\nCONTENIDO Y PLACEHOLDERS DE CADA SECCIÓN\\n────────────────────────────────────\\nJunto a cada sección se indican los PLACEHOLDERS EXACTOS de la plantilla. No uses otros nombres.\\n\\n1. PORTADA  (.cover)\\nPlaceholders: AGENCY · CLIENT · PROJECTNAME · DOCTITLE_LINE_1 · DOCTITLE_LINE_2 · SUBTITLE · TEAM · DATE · YEAR · VERSION · SOLUTIONTYPE · MVPDEADLINE.\\n\\nCABECERA COMÚN DE PÁGINAS DE CONTENIDO (.mast)\\nTodas las hojas 02–15 repiten en su masthead: AGENCY · CLIENT · PROJECTNAME · SECTOR · DATE (en las secciones 4 y 10 la plantilla muestra MVPDEADLINE en lugar de SECTOR; en la 15 muestra un literal fijo \\\"03 · Estructura\\\"). Sustituye estos valores en cada hoja.\\n\\n2. RESUMEN EJECUTIVO  (.exec-grid 2×2)\\nCuatro paneles con listas. Placeholders (3 ítems por lista; puedes añadir o quitar <li> entre 2 y 4 manteniendo el equilibrio visual):\\n- Objetivos de negocio: BIZ_GOAL_01 · BIZ_GOAL_02 · BIZ_GOAL_03  (badge \\\"Hecho\\\")\\n- Necesidades de usuario: USER_NEED_01 · USER_NEED_02 · USER_NEED_03  (badge \\\"Hecho\\\")\\n- Restricciones detectadas: CONSTRAINT_01 · CONSTRAINT_02 · CONSTRAINT_03  (badge \\\"Restricción\\\")\\n- Hipótesis clave a validar: HYPOTHESIS_01 · HYPOTHESIS_02 · HYPOTHESIS_03  (badge \\\"Hipótesis\\\")\\n\\n3. FUNCTIONAL SPECIFICATIONS  (.fspecs / .fspec — BLOQUE REPETIBLE: 2–3 fichas por hoja)\\nPor funcionalidad: FS_ID · FS_NAME · FS_PRIORITY (ajusta clase b-must/should/could/wont) · FS_CONF (ajusta puntos .conf) · FS_DESCRIPTION · FS_PROBLEM · FS_USER · FS_BIZGOAL · FS_COMPLEXITY · FS_DEPENDENCIES.\\n\\n4. MAPA DE FUNCIONALIDADES  (.t3: Core / Secondary / Future · .fmap-list — BLOQUE REPETIBLE)\\nPor ítem: FEAT_NAME · FEAT_DESC (con su badge MoSCoW). Nota de decisión al quedar algo fuera del MVP: OUT_OF_SCOPE_NOTE (en .note-out, columna Future).\\n\\n5. CONTENT REQUIREMENTS  (table.matrix.compact — BLOQUE REPETIBLE: una fila por sección de producto)\\nColumnas: CR_SECTION · CR_TYPE · CR_GOAL · CR_FORMAT · CR_OWNER · CR_FREQUENCY · CR_CONF (puntos .conf).\\n\\n6. CONTENT MAPPING MATRIX  (table.matrix.compact — BLOQUE REPETIBLE: una fila por contenido)\\nColumnas: CM_ID · CM_CONTENT · CM_LOCATION · CM_USER · CM_BIZGOAL · CM_USERNEED · CM_ACTION · CM_PRIORITY (badge MoSCoW) · CM_DEPENDENCY.\\n\\n7. INVENTARIO ESTRATÉGICO DE CONTENIDOS  (table.matrix.compact con grupos — GRUPO REPETIBLE)\\nCabecera de grupo (tr.row-group): INV_TYPE + INV_TYPE_COUNT. Tipos: Textos · Imágenes · Vídeos · Recursos descargables · Formularios · Datos dinámicos · Integraciones externas.\\nFilas: INV_ITEM · INV_CRITICALITY (badge: Crítico/Relevante/Opcional) · INV_SOURCE (fuente en el informe) · INV_CONF (puntos .conf).\\n\\n8. CONTENT GOVERNANCE MATRIX  (table.matrix.compact — BLOQUE REPETIBLE: una fila por contenido)\\nColumnas: GOV_CONTENT · GOV_CREATOR · GOV_APPROVER · GOV_UPDATER · GOV_FREQUENCY · GOV_RISK (badge severidad) · GOV_LEGAL · GOV_CONF (puntos .conf).\\n\\n9. AUDITORÍA DE CALIDAD DE CONTENIDOS  (table.matrix.audit — BLOQUE REPETIBLE: una fila por contenido)\\nIdentificación: AUD_ID · AUD_CONTENT. Seis criterios como celdas <span class=\\\"rate ok|mid|bad\\\"> (Claridad · Relevancia · Completitud · Actualización · Consistencia · Riesgo de abandono). Veredicto: AUD_VERDICT (badge Apto/Requiere mejora/Crítico).\\n\\n10. MATRIZ MoSCoW  (.moscow cuadrantes 2×2)\\nCuatro cuadrantes (Must · Should · Could · Won't). Contadores: MOSCOW_MUST_COUNT · MOSCOW_SHOULD_COUNT · MOSCOW_COULD_COUNT · MOSCOW_WONT_COUNT. Ítems: MOSCOW_ITEM (cada uno con tag [F] o [C]). Debe ser coherente con la priorización del mapa (sec. 4) y de las fspecs (sec. 3).\\n\\n11. SUPUESTOS Y DATOS FALTANTES  (.t1: .gaps + .probs — BLOQUE REPETIBLE)\\n- Supuestos asumidos (.gaps): ASSUMPTION_TITLE · ASSUMPTION_DESC.\\n- Datos faltantes a validar (.prob, badge \\\"Dato faltante\\\"): MISSING_TITLE · MISSING_DESC · MISSING_IMPACT · MISSING_QUESTION_REF (referencia a la pregunta de la sec. 13).\\n\\n12. RIESGOS Y LIMITACIONES  (.t1 dos columnas de .risk)\\nPor riesgo: RISK_TITLE · RISK_SEVERITY (badge Alta/Media/Baja) · RISK_MITIGATION. El \\\"Tipo\\\" está prefijado en la plantilla (Requisito ambiguo · Dependencia crítica · Riesgo operativo · Riesgo técnico); úsalo como está según la posición.\\n\\n13. PREGUNTAS PARA EL CLIENTE  (.qgroups, 6 grupos — BLOQUE REPETIBLE por grupo)\\nUn placeholder por dominio, repetible dentro de su grupo: Q_BUSINESS · Q_USERS · Q_TECH · Q_CONTENT · Q_OPS · Q_CONSTRAINTS. Solo incluir preguntas cuya respuesta cambie el alcance o la priorización.\\n\\n14. CONTENT REQUIREMENTS SPECIFICATION (CRS)  (.crs-card — BLOQUE REPETIBLE: 2 fichas por hoja)\\nPor sección de producto: CRS_ID · CRS_SECTION · CRS_PRIORITY (badge MoSCoW) · CRS_GOAL · CRS_CONTENTS · CRS_DEPENDENCIES · CRS_RULES · CRS_OWNER · CRS_METRICS · CRS_RISKS · CRS_QUESTIONS.\\n\\n15. CIERRE / SIGUIENTES PASOS  (.t3: .checklist + .qs + .gaps)\\n- Decisiones cerradas (.checklist): DECISION_TITLE · DECISION_DESC.\\n- Validaciones pendientes (.qs): PENDING_VALIDATION.\\n- Para arrancar Estructura (.gaps): NEXT_STEP_TITLE · NEXT_STEP_DESC.\\n\\n────────────────────────────────────\\nMAPEO DE INPUTS\\n────────────────────────────────────\\nUsa como fuente principal el informe previo de Fase 1.\\nExtrae y reutiliza, cuando existan: objetivos de negocio · hallazgos UX · insights · pain points · user personas · user journey maps · user stories · benchmarking · restricciones · oportunidades · riesgos detectados.\\n\\nSi algún dato no aparece de forma explícita:\\n- no lo inventes,\\n- márcalo como hipótesis o dato faltante,\\n- regístralo en Supuestos (sec. 11),\\n- genera pregunta para cliente (sec. 13) si afecta al alcance, y referénciala en MISSING_QUESTION_REF.\\n\\n────────────────────────────────────\\nCHECKLIST ANTES DE ENTREGAR\\n────────────────────────────────────\\n- La PORTADA es la primera página y no va precedida de divisor.\\n- No queda ningún PLACEHOLDER {{...}} sin sustituir, ni ningún bloque de ejemplo sin datos reales.\\n- Solo se han usado nombres de placeholder existentes en la plantilla.\\n- El CSS de la plantilla se ha incluido íntegro en un único <style>.\\n- Cada clase de color (badge / .conf / .rate) coincide con su valor textual según las REGLAS DE COHERENCIA VISUAL. No se ha usado rojo.\\n- Todo el documento está basado en el informe previo; no se han inventado funcionalidades, contenidos ni responsables.\\n- Cada funcionalidad tiene trazabilidad a objetivo de negocio o necesidad de usuario.\\n- Cada contenido tiene objetivo, usuario y ubicación definidos.\\n- La priorización MoSCoW (sec. 10) es coherente con el mapa de funcionalidades (sec. 4) y las fspecs (sec. 3); los contadores MOSCOW_*_COUNT reflejan el número real de ítems.\\n- Los contenidos críticos para MVP están claramente diferenciados.\\n- Los supuestos están separados de los hechos; cada dato faltante tiene su pregunta en la sec. 13.\\n- Los riesgos y preguntas están orientados a desbloquear decisiones.\\n- El CRS final (sec. 14) es coherente con el resto del documento.\\n- Los footers de hoja mantienen su numeración \\\"n / 15\\\" aunque una sección ocupe varias hojas.\\n- El HTML es único, autocontenido y listo para PDF. No hay JavaScript ni estilos fuera de plantilla.\\n\\n────────────────────────────────────\\nOUTPUT FINAL\\n────────────────────────────────────\\nDevuelve únicamente el HTML completo final, listo para abrir en navegador e imprimir como PDF.\\nNo incluyas explicación adicional fuera del HTML.\";\nlet prompt = TEMPLATE;\nfor (const [k, val] of Object.entries(v)) {\n  const re = new RegExp('^(' + k + ':\\\\s+)\\\\[[^\\\\n]*\\\\]\\\\s*$', 'm');\n  prompt = prompt.replace(re, (m, pre) => pre + String(val));\n}\nprompt = prompt.replace(/^(INPUTDOCUMENT:\\s+)\\[[^\\n]*\\]\\s*$/m, (m, pre) => pre + 'el informe de la fase anterior, incluido al final de este mensaje');\nreturn [{ json: { prompt } }];"
+      },
+      "id": "5f5fef72-7f00-4c83-8675-ce06a9187a6e",
+      "name": "Prompt fase 2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/SergioABRB/ux-workflow/main/templates/ux-templates-fase-2.html",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "plantilla_html"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "0d0aacd9-81e4-4371-bc39-5646c5141cf3",
+      "name": "Descargar plantilla fase 2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1024,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $('Prompt fase 2').item.json.prompt }}\n\nProducto: {{ $('Brief del producto').item.json.producto }}\n\nEntregable de la fase 1:\n{{ $('Entregable fase 1').item.json.entregable_fase1 }}\n\nPlantillas HTML a rellenar:\n{{ $json.plantilla_html }}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "maxTokens": 32000
+        }
+      },
+      "id": "1e1b6b76-5b97-4400-8c6c-1a6153d2e1b5",
+      "name": "Agente fase 2",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        128
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "OwQ6gnILycrynDfW",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1",
+              "name": "entregable_fase2",
+              "type": "string",
+              "value": "={{ $('Agente fase 2').item.json.merged_response }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d793e1f3-c98b-481d-a8b0-8b730db7eb21",
+      "name": "Entregable fase 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1600,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Aprobacion de fase 2",
+        "formDescription": "El entregable de fase 2 esta generado. Revisalo en la ejecucion (campo del nodo anterior) y decide si se pasa a la siguiente fase.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Aprobar"
+                  },
+                  {
+                    "option": "Rechazar"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c6918a6-7e73-4c01-a170-9b8be8f9f56f",
+      "name": "Aprobar fase 2",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1824,
+        128
+      ],
+      "webhookId": "403485ea-a9ca-4cc8-8986-066b5f303fcd"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.Decision }}",
+              "rightValue": "Aprobar",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "46445427-5999-4fda-b130-ad0788d05fb4",
+      "name": "Fase 2 aprobada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2048,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Brief del producto').item.json;\nconst fecha = f.fecha || new Date().toISOString().slice(0, 10);\nconst year = String(fecha).slice(0, 4);\nconst v = {\n  AGENCY: f.agencia, CLIENT: f.cliente || f.producto, PROJECTNAME: f.producto, PROJECT_NAME: f.producto,\n  SECTOR: f.sector, MARKET_SECTOR: f.sector, SOLUTIONTYPE: f.tipo_solucion, MVPDEADLINE: f.plazo_mvp,\n  TEAM: f.equipo, DATE: fecha, YEAR: year, VERSION: f.version || 'v1.0',\n  PROJECTBRIEF: f.resumen, PROJECT_BRIEF: f.resumen, WEBSITE: f.web || 'no aplica',\n  CONSTRAINTS: f.restricciones || 'ninguno', PRODUCT_CONTEXT: f.contexto,\n  N_USER_FLOWS: f.n_flujos || '1', N_HAPPY_PATHS: f.n_happy_paths || '3',\n};\nconst TEMPLATE = \"Actúa como un Senior UX Architect, Information Architect y Lead UX Documentation Designer especializado en la metodología de Jesse James Garrett (The Elements of User Experience).\\n\\nTu tarea es generar UN ÚNICO documento HTML completo, autocontenido y listo para imprimir como PDF, que documente íntegramente la Fase 3 — Structure (Estructura) del proyecto, integrando sus dos subcapas:\\n  · Arquitectura de la Información (Information Architecture)\\n  · Diseño de Interacción (Interaction Design)\\n\\nEl documento debe seguir EXACTAMENTE el sistema de diseño, clases CSS, variables, estructura y NOMBRES DE PLACEHOLDER definidos en el fichero de plantilla HTML adjunto (ux-templates-fase3-unificada.html). No inventes clases nuevas. No cambies estilos. No alteres la estructura base. Rellena los PLACEHOLDERS con contenido coherente con los PARÁMETROS DEL PROYECTO y con el INFORME PREVIO DE FASE 2, que será el input principal.\\n\\nEl objetivo es transformar el informe de Scope (Fase 2) en un documento completo de Estructura listo para presentar al cliente y listo para alimentar la siguiente fase: Esqueleto (Skeleton / Fase 4).\\n\\n────────────────────────────────────\\nCÓMO USAR ESTE PROMPT\\n────────────────────────────────────\\n1. Edita SOLO el bloque PARÁMETROS DEL PROYECTO.\\n2. Adjunta el fichero de plantilla HTML unificada (ux-templates-fase3.html).\\n3. Adjunta el informe previo generado en Fase 2 (Scope).\\n4. Envía el prompt.\\n5. El agente devolverá un único HTML final, completo y listo para abrir, revisar e imprimir como PDF.\\n\\n────────────────────────────────────\\nPARÁMETROS DEL PROYECTO\\n────────────────────────────────────\\nEstos valores se sustituyen literalmente en los placeholders de mismo nombre de la plantilla:\\n\\nAGENCY:            [Nombre de la agencia]\\nCLIENT:            [Cliente]\\nPROJECTNAME:       [Nombre del proyecto]\\nSECTOR:            [Sector de mercado]\\nSOLUTIONTYPE:      [App / Web / Portal / otro]\\nMVPDEADLINE:       [Ejemplo: 3 meses]\\nTEAM:              [Equipo]\\nDATE:              [Fecha]\\nYEAR:              [Año]\\nVERSION:           [v1.0]\\nSUBTITLE_IA:       [Frase breve (máx. 12 palabras) que describa el objetivo del entregable de Arquitectura de la Información]\\nSUBTITLE_ID:       [Frase breve (máx. 12 palabras) que describa el objetivo del entregable de Diseño de Interacción]\\n\\nNúmero de User Flows a generar (controla las páginas de flujo del documento):\\nN_USER_FLOWS:      [Número entero ≥ 1; por defecto 1]\\n\\nNúmero de Happy Paths a generar (controla las páginas de happy path del documento):\\nN_HAPPY_PATHS:     [Número entero ≥ 1; por defecto 3]\\n\\nTítulo del documento en portada · Subcapa IA (la plantilla lo divide en dos líneas):\\nDOCTITLE_IA_LINE_1: [Arquitectura de la]\\nDOCTITLE_IA_LINE_2: [información]\\n\\nTítulo del documento en portada · Subcapa ID (la plantilla lo divide en dos líneas):\\nDOCTITLE_ID_LINE_1: [Interaction]\\nDOCTITLE_ID_LINE_2: [Design]\\n\\nCONTEXTO INTERNO (solo como input para razonar; NO se renderiza, NO tiene placeholder):\\nPROJECTBRIEF:      [Resumen del encargo en 1 línea]\\nWEBSITE:           [URL o no aplica]\\nINPUTDOCUMENT:     [Adjuntar / usar como referencia el informe previo de Fase 2]\\n\\n────────────────────────────────────\\nCONTEXTO\\n────────────────────────────────────\\nNos encontramos en la Fase 3 — Structure (Estructura) del modelo de Jesse James Garrett.\\n\\nGarrett organiza los productos digitales en 5 capas:\\nEstrategia → Alcance → Estructura → Esqueleto → Superficie.\\n\\nLa Fase 1 respondió al por qué existe el producto. La Fase 2 definió el alcance: requisitos funcionales y de contenido, inventario y especificaciones (CRS).\\nLa Fase 3 se divide en dos subcapas paralelas:\\n\\nSUBCAPA A — Arquitectura de la Información:\\n- inventario y auditoría de contenido,\\n- card sorting (abierto y cerrado),\\n- glosario de términos del usuario,\\n- sitemap (V1 y V2),\\n- sistema de etiquetado (nomenclatura, taxonomía y metadata),\\n- validación arquitectónica (tree testing y first click),\\n- dudas, brechas y riesgos.\\n\\nSUBCAPA B — Diseño de Interacción:\\n- interaction design overview,\\n- N_USER_FLOWS user flows principales (uno por cada flujo definido en PARÁMETROS),\\n- funcionalidades estratégicas (strategic features),\\n- N_HAPPY_PATHS happy paths (uno por cada recorrido definido en PARÁMETROS),\\n- interaction design conclusions.\\n\\nLa arquitectura organiza el contenido y define cómo el usuario navega y encuentra la información. El diseño de interacción define los comportamientos, decisiones y recorridos que el usuario sigue al operar el sistema.\\n\\n────────────────────────────────────\\nOBJETIVO DEL DOCUMENTO\\n────────────────────────────────────\\nGenerar un documento HTML único de Fase 3 que establezca:\\n\\nARQUITECTURA DE LA INFORMACIÓN:\\n- qué contenido existe y en qué estado está,\\n- cómo se agrupa y categoriza la información desde la mente del usuario,\\n- con qué palabras se nombra cada cosa (etiquetado),\\n- cómo se estructura la navegación (sitemap),\\n- cómo se valida esa estructura antes de cerrarla,\\n- qué riesgos y preguntas deben resolverse antes de continuar a Esqueleto.\\n\\nDISEÑO DE INTERACCIÓN:\\n- cómo interactúan los usuarios con el sistema,\\n- qué objetivos persiguen en cada recorrido,\\n- qué comportamientos críticos se diseñan,\\n- los flujos de usuario principales (N_USER_FLOWS),\\n- los happy paths sin fricción (N_HAPPY_PATHS),\\n- decisiones, riesgos y recomendaciones para la fase de Esqueleto.\\n\\n────────────────────────────────────\\nREGLAS DE GENERACIÓN — CONTENIDO\\n────────────────────────────────────\\n- Usa EXCLUSIVAMENTE la información procedente del informe previo de Fase 2 adjunto.\\n- No inventes contenidos, secciones, roles, integraciones ni capacidades técnicas no respaldadas por el informe.\\n- Toda decisión de arquitectura o interacción debe vincularse explícitamente a un requisito de contenido, funcionalidad o necesidad de usuario del Scope.\\n- Diferencia siempre entre:\\n  · Hecho = dato explícito del informe\\n  · Hipótesis = inferencia razonable\\n  · Recomendación = criterio profesional derivado del análisis\\n- El card sorting, el tree testing y el first click test rara vez se habrán ejecutado con usuarios reales en este punto. Si no hay datos reales, genera una SIMULACIÓN RAZONADA y decláralo como hipótesis a validar.\\n- Si falta información, regístrala como brecha en la sección de Dudas, brechas y riesgos.\\n- Prioriza según el plazo máximo de MVP.\\n- No diseñes interfaces. No generes wireframes. No diseñes layout ni branding.\\n- Tono profesional, directo, analítico y sin relleno.\\n- Genera exactamente N_USER_FLOWS páginas de User Flow y N_HAPPY_PATHS páginas de Happy Path según los parámetros definidos. Numera los User Flows como UF-01, UF-02… y los Happy Paths como HP-01, HP-02…\\n\\n────────────────────────────────────\\nREGLAS DE GENERACIÓN — HTML\\n────────────────────────────────────\\n- El HTML final debe ser un único fichero autocontenido.\\n- Debe incluir un único bloque <style> con el CSS COMPLETO E ÍNTEGRO de la plantilla (no recortar tokens ni clases).\\n- No uses JavaScript, animaciones, transiciones ni hover (excepción: el botón de impresión puede usar onclick=\\\"window.print()\\\").\\n- No dejes PLACEHOLDERS {{...}} sin sustituir.\\n- No alteres las clases ni la estructura de la plantilla.\\n- Respeta el envoltorio de cada página: portadas y divisores usan .cover / .section-divider; toda página de contenido usa <div class=\\\"dr-scope page-break\\\"><main class=\\\"sheet\\\">…</main></div>.\\n- Mantén intactos el masthead (.mast), el bloque de título (.titlewrap con su kicker y bignum) y el footer (.foot) de cada hoja.\\n- Para añadir más elementos, DUPLICA los bloques marcados con el comentario \\\"BLOQUE REPETIBLE\\\". Para quitar, elimina el bloque completo.\\n- Para N_USER_FLOWS > 1: duplica la página de User Flow (sección UF) tantas veces como indique el parámetro, actualizando kicker, bignum y footer en cada copia.\\n- Para N_HAPPY_PATHS > 1: duplica la página de Happy Path base tantas veces como indique el parámetro, actualizando prefijo (HP1_, HP2_…), kicker, bignum y footer en cada copia.\\n- Si una sección no cabe en una hoja A4 landscape, duplica la hoja .dr-scope completa y reparte los elementos. Mantén la numeración del footer.\\n- Si el contenido de un campo es demasiado largo, resume con criterio profesional.\\n- El documento debe estar listo para exportarse a PDF.\\n- Incluye el botón de impresión fijo (.print-btn) que invoca window.print() y que se oculta en @media print.\\n\\n────────────────────────────────────\\nREGLAS DE COHERENCIA VISUAL (CLASE CSS ↔ VALOR)\\n────────────────────────────────────\\nLa plantilla codifica el color en la CLASE, no en el texto. NUNCA se usa rojo; \\\"Crítico\\\"/\\\"Alta\\\" se marca con b-alert (cian).\\n\\nSUBCAPA A — Arquitectura de la Información:\\n- Estado del inventario (INV_STATUS): Publicado/Vigente → b-pos · Borrador/Revisar → b-warn · Obsoleto/Duplicado/Vacío → b-alert\\n- Auditoría (4 criterios Claridad/Relevancia/Completitud/Actualización): <span class=\\\"rate ok|mid|bad\\\"> sin texto\\n- AUD_PRIORITY MoSCoW: Must → b-must · Should → b-should · Could → b-could · Won't → b-wont\\n- AUD_ACTION: Conservar → b-pos · Actualizar → b-warn · Fusionar → b-accent · Eliminar → b-alert\\n- Similitudes card sorting: clase s0–s4 (s0=0–20%, s1=20–40%, s2=40–60%, s3=60–80%, s4=80–100%); diagonal = clase diag\\n- Card sorting cerrado: % acierto Alto → b-pos · Medio → b-warn · Bajo → b-alert; barra .meter (normal / .is-warn / .is-alert), ancho inline en el <span> interior\\n- TERM_GAP (glosario): Alta → b-alert · Media → b-warn · Baja/Ninguna → b-pos\\n- META_REQUIRED: Sí (obligatorio) → b-accent · No (opcional) → b-wont\\n- ARCH_RISK_SEVERITY: Alta → b-alert · Media → b-warn · Baja → b-pos\\n- Marcas Sitemap V2: nodo añadido → <span class=\\\"smap-tag is-new\\\">Nuevo</span> · reubicado → is-moved · fusionado → is-merged\\n\\nSUBCAPA B — Diseño de Interacción:\\n- Complejidad (.conf): 3 puntos, .d.on = activo (acento)\\n- Prioridad MoSCoW igual que subcapa A\\n- Riesgos de interacción: misma escala b-alert / b-warn / b-pos\\n\\n────────────────────────────────────\\nESTRUCTURA DEL DOCUMENTO\\n────────────────────────────────────\\nEl documento encadena las secciones en este orden exacto.\\nLa PORTADA de cada subcapa es la primera página de esa subcapa y NO va precedida de divisor.\\nEl DIVISOR de sección es OPCIONAL entre bloques mayores.\\n\\n═══ PARTE A · ARQUITECTURA DE LA INFORMACIÓN ═══\\n\\nP-A.  PORTADA — Arquitectura de la Información\\n01-A. RESUMEN EJECUTIVO\\n02-A. INVENTARIO DE CONTENIDO\\n03-A. AUDITORÍA DE CONTENIDO\\n04-A. CARD SORTING ABIERTO\\n05-A. CARD SORTING CERRADO\\n06-A. GLOSARIO DE TÉRMINOS DEL USUARIO\\n07-A. SITEMAP V1\\n08-A. SISTEMA DE ETIQUETADO · NOMENCLATURA\\n09-A. SISTEMA DE ETIQUETADO · TAXONOMÍA\\n10-A. SISTEMA DE ETIQUETADO · METADATA\\n11-A. VALIDACIÓN ARQUITECTÓNICA (TREE TESTING + FIRST CLICK)\\n12-A. SITEMAP V2\\n13-A. DUDAS, BRECHAS Y RIESGOS\\n14-A. CIERRE / SIGUIENTES PASOS\\n\\n═══ PARTE B · DISEÑO DE INTERACCIÓN ═══\\n\\nP-B.  PORTADA — Interaction Design\\n01-B. INTERACTION DESIGN OVERVIEW\\n[UF-01 … UF-N] USER FLOW(S) — repetir N_USER_FLOWS veces\\n02-B. STRATEGIC FEATURES\\n[HP-01 … HP-N] HAPPY PATH(S) — repetir N_HAPPY_PATHS veces\\nNN-B. INTERACTION DESIGN CONCLUSIONS\\n\\n────────────────────────────────────\\nCONTENIDO Y PLACEHOLDERS DE CADA SECCIÓN\\n────────────────────────────────────\\n\\n═══ PARTE A · ARQUITECTURA DE LA INFORMACIÓN ═══\\n\\nP-A. PORTADA  (.cover)\\nPlaceholders: AGENCY · CLIENT · PROJECTNAME · DOCTITLE_IA_LINE_1 · DOCTITLE_IA_LINE_2 · SUBTITLE_IA · TEAM · DATE · YEAR · VERSION · SOLUTIONTYPE · MVPDEADLINE.\\nChips de portada: SOLUTIONTYPE · MVP · MVPDEADLINE · Card Sorting · Sitemap · Etiquetado.\\nBig number de portada: S3A.\\nLista de secciones en pie de portada: 01–14.\\n\\nCABECERA COMÚN (.mast) páginas Parte A:\\nCuatro campos: AGENCY · CLIENT · PROJECTNAME · DATE + campo contextual (Sector / Método / Versión / Bloque).\\n\\n01-A. RESUMEN EJECUTIVO  (.exec-grid 2×2)\\nCuatro paneles con listas (2–4 <li> cada uno):\\n- Heredado del Scope: SCOPE_INPUT_01–03  (badge \\\"Hecho\\\")\\n- Objetivos de la arquitectura: ARCH_GOAL_01–03  (badge \\\"Hecho\\\")\\n- Decisiones que cierra esta fase: ARCH_DECISION_01–03  (badge \\\"Alcance F3\\\")\\n- Hipótesis a validar: ARCH_HYPOTHESIS_01–03  (badge \\\"Hipótesis\\\")\\n\\n02-A. INVENTARIO DE CONTENIDO  (table.matrix.compact — BLOQUE REPETIBLE: una fila por contenido)\\nColumnas: INV_ID · INV_URL · INV_NAME · INV_TYPE · INV_STATUS (badge) · INV_OWNER · INV_NOTES.\\nNota al pie: INV_FINDINGS.\\n\\n03-A. AUDITORÍA DE CONTENIDO  (table.matrix.audit.compact — BLOQUE REPETIBLE)\\nColumnas: AUD_ID · AUD_CONTENT · [rate ok|mid|bad ×4] · AUD_PRIORITY (MoSCoW) · AUD_ACTION · AUD_JUSTIFICATION.\\n\\n04-A. CARD SORTING ABIERTO  (.simatrix + .dendro + .gaps)\\nMetadatos: CS_OPEN_METHOD · CS_OPEN_PARTICIPANTS · CS_OPEN_CARDS.\\nMatriz: etiquetas CARD_A…CARD_F; celdas con {{SIM}} y clase s0–s4; diagonal = clase diag.\\nDendrograma: CLUSTER_NAME · CLUSTER_CUT; hojas LEAF_ID · LEAF_NAME.\\nPatrones: PATTERN_TITLE · PATTERN_DESC.\\nHipótesis de agrupación: GROUP_HYP_TITLE · GROUP_HYP_DESC.\\n\\n05-A. CARD SORTING CERRADO  (.catcards — BLOQUE REPETIBLE)\\nMetadatos: CS_CLOSED_METHOD · CS_CLOSED_CATCOUNT · CS_CLOSED_AVG.\\nPor categoría: CAT_ID · CAT_NAME · badge acierto · chips CAT_CARD · CAT_HIT (% + width inline barra) · CAT_RISK.\\n\\n06-A. GLOSARIO DE TÉRMINOS  (table.matrix.compact — BLOQUE REPETIBLE)\\nColumnas: TERM_USER · TERM_FREQ · TERM_SOURCE · TERM_INTERNAL · TERM_GAP (badge) · TERM_RECO.\\n\\n07-A. SITEMAP V1  (.sitemap + .panel)\\nHOME_NAME; COLUMNA L1 REPETIBLE: L1_NUM · L1_NAME; dentro .smap-l2: L2_NUM · L2_NAME; dentro .smap-l3: L3_NUM · L3_NAME. Máximo 3 niveles.\\nPanel: SITEMAP_SCHEME · SITEMAP_PRIMARY_LOGIC · SITEMAP_SECONDARY_LOGIC · SITEMAP_DEPTH_LOGIC.\\n\\n08-A. NOMENCLATURA  (table.matrix.compact — BLOQUE REPETIBLE)\\nColumnas: LBL_ID · LBL_NAME · LBL_ALTERNATIVES · LBL_RATIONALE.\\n\\n09-A. TAXONOMÍA  (.taxtree — BLOQUE .tax-node REPETIBLE)\\nPor categoría: TAX_ID · TAX_CATEGORY · TAX_DEFINITION; ítems TAX_SUBCATEGORY con TAX_SYNONYMS.\\n\\n10-A. METADATA  (table.matrix.compact — BLOQUE REPETIBLE)\\nColumnas: META_FIELD · META_TYPE · META_REQUIRED (badge) · META_VALUES · META_EXAMPLE.\\n\\n11-A. VALIDACIÓN ARQUITECTÓNICA  (.probs dos columnas)\\nTree Testing (idx T1, T2…): TT_TASK · TT_SUCCESS · TT_ERRORS.\\nFirst Click (idx F1, F2…): FC_HYPOTHESIS · FC_CRITICAL.\\n\\n12-A. SITEMAP V2  (.sitemap + marcas + .panel)\\nMismo árbol que V1; marcas .smap-tag (is-new / is-moved / is-merged) solo en nodos que cambian.\\nMejoras incorporadas: V2_CHANGE_TITLE · V2_CHANGE_DESC.\\n\\n13-A. DUDAS, BRECHAS Y RIESGOS  (.t3: .gaps + .risks + .qs)\\nBrechas: GAP_TITLE · GAP_DESC.\\nRiesgos: ARCH_RISK_TITLE · ARCH_RISK_SEVERITY · ARCH_RISK_MITIGATION.\\nDudas para el cliente: ARCH_QUESTION.\\n\\n14-A. CIERRE / SIGUIENTES PASOS  (.t3: .checklist + .qs + .gaps)\\nDecisiones cerradas: DECISION_TITLE · DECISION_DESC.\\nValidaciones pendientes: PENDING_VALIDATION.\\nPara arrancar Esqueleto: NEXT_STEP_TITLE · NEXT_STEP_DESC.\\n\\n═══ PARTE B · DISEÑO DE INTERACCIÓN ═══\\n\\nP-B. PORTADA  (.cover)\\nPlaceholders: AGENCY · CLIENT · PROJECTNAME · DOCTITLE_ID_LINE_1 · DOCTITLE_ID_LINE_2 · SUBTITLE_ID · TEAM · DATE · YEAR · VERSION · SOLUTIONTYPE · MVPDEADLINE.\\nChips de portada: SOLUTIONTYPE · MVP · MVPDEADLINE · User Flow · Strategic Features · Happy Paths.\\nBig number de portada: S3B.\\nLista de secciones en pie: 01-B · 02-B · UF-01…N · HP-01…N · Conclusiones.\\n\\nCABECERA COMÚN (.mast) páginas Parte B:\\nCuatro campos: AGENCY · CLIENT · PROJECTNAME · DATE + SECTOR (4.º campo variable).\\n\\n01-B. INTERACTION DESIGN OVERVIEW  (.exec-grid 2×2)\\nCuatro paneles:\\n- Cómo interactúan los usuarios: INTERACTION_PATTERN_01–03  (badge \\\"Patrón\\\")\\n- Objetivos que persiguen: INTERACTION_GOAL_01–03  (badge \\\"Objetivo\\\")\\n- Comportamientos críticos: CRITICAL_BEHAVIOR_01–03  (badge \\\"Crítico\\\")\\n- Principios de interacción aplicados: INTERACTION_PRINCIPLE_01–03  (badge \\\"Principio\\\")\\n\\n[UF-01 … UF-N] USER FLOW(S)  — BLOQUE REPETIBLE · una página por flujo\\nGenerar exactamente N_USER_FLOWS páginas de este tipo.\\nKicker: \\\"UF-[NN] · Recorrido estructural [N]\\\"  |  Bignum: posición ordinal en el documento.\\nComponentes: .flow-legend · .flow-map > .flow-lane + .flow-track.\\nNodos: FLOW_START · FLOW_STEP_01 (+ _DESC) · FLOW_DECISION_01 · FLOW_STEP_02 (+ _DESC) · FLOW_STEP_03 (+ _DESC) · FLOW_END.\\nCamino alternativo: FLOW_ALT_STEP (+ _DESC) · FLOW_ALT_RESULT (+ _DESC).\\nSi N_USER_FLOWS > 1, sufija todos los placeholders con el índice del flujo: FLOW2_START, FLOW2_STEP_01, etc.\\n\\n02-B. STRATEGIC FEATURES  (.feature-grid — BLOQUE .feature-card REPETIBLE, 2×2 por defecto)\\nPor funcionalidad: FEATURE_ID · FEATURE_NAME · FEATURE_PRIORITY (badge MoSCoW) · FEATURE_DESCRIPTION · FEATURE_TRIGGER · FEATURE_GOAL · FEATURE_USER_NEED · FEATURE_OUTCOME · FEATURE_KPI · FEATURE_COMPLEXITY (.conf).\\n\\n[HP-01 … HP-N] HAPPY PATH(S)  — BLOQUE REPETIBLE · una página por happy path\\nGenerar exactamente N_HAPPY_PATHS páginas de este tipo.\\nKicker: \\\"HP-[NN] · Recorrido óptimo [N]\\\"  |  Bignum: posición ordinal en el documento.\\nCabecera analítica: HP[N]_NAME · HP[N]_GOAL · HP[N]_CONTEXT · HP[N]_ENTRY · HP[N]_RESULT.\\nTimeline (.happy-path): pasos HP[N]_STEP_01 … HP[N]_STEP_04 (cada uno con su _RESULT).\\nResultado y valor: HP[N]_RESULT · HP[N]_BUSINESS_VALUE.\\nEl sufijo [N] es el número del happy path (1, 2, 3…). Para el primero puede omitirse el sufijo (HP_NAME, HP_STEP_01, etc.).\\n\\nNN-B. INTERACTION DESIGN CONCLUSIONS  (.t3: .checklist + .risks + .gaps)\\nDecisiones clave: DECISION_TITLE · DECISION_DESC.\\nRiesgos y dependencias: RISK_TITLE · RISK_LEVEL · RISK_DESC · DEPENDENCY_TITLE · DEPENDENCY_LEVEL · DEPENDENCY_DESC.\\nPara arrancar Skeleton: NEXT_STEP_TITLE · NEXT_STEP_DESC.\\n\\n────────────────────────────────────\\nMAPEO DE INPUTS\\n────────────────────────────────────\\nUsa como fuente principal el informe previo de Fase 2 (Scope).\\n\\nEquivalencias útiles:\\n- El inventario estratégico y content mapping de Fase 2 → INVENTARIO (02-A) y AUDITORÍA (03-A).\\n- Las personas, journeys y lenguaje de dominio → CARD SORTING (04-A / 05-A) y GLOSARIO (06-A).\\n- Content mapping, CRS y funcionalidades core/secondary → SITEMAP (07-A / 12-A), TAXONOMÍA (09-A), USER FLOWS (UF-NN) y STRATEGIC FEATURES (02-B).\\n- Gobernanza y auditoría → METADATA (10-A) y RIESGOS (13-A / NN-B).\\n- Personas y journeys → HAPPY PATHS (HP-NN).\\n\\n────────────────────────────────────\\nCHECKLIST ANTES DE ENTREGAR\\n────────────────────────────────────\\n- La PORTADA de cada subcapa es la primera página de esa parte y no va precedida de divisor.\\n- No queda ningún PLACEHOLDER {{...}} sin sustituir.\\n- Solo se han usado nombres de placeholder existentes en la plantilla.\\n- El CSS de la plantilla se ha incluido íntegro en un único <style>.\\n- Cada clase de color (badge / .conf / .rate / .meter / s0–s4 / .smap-tag) coincide con su valor textual.\\n- Todo el documento está basado en el informe previo de Fase 2.\\n- Se han generado exactamente N_USER_FLOWS páginas de User Flow y N_HAPPY_PATHS páginas de Happy Path.\\n- Los User Flows usan kicker \\\"UF-[NN]\\\" y los Happy Paths usan kicker \\\"HP-[NN]\\\".\\n- El Sitemap V1 no supera 3 niveles de profundidad.\\n- Los footers de hoja mantienen numeración \\\"n / Total\\\".\\n- El HTML es único, autocontenido y listo para PDF. Botón de impresión presente y oculto en @media print.\\n\\n────────────────────────────────────\\nOUTPUT FINAL\\n────────────────────────────────────\\nDevuelve únicamente el HTML completo final, listo para abrir en navegador e imprimir como PDF.\\nNo incluyas explicación adicional fuera del HTML.\";\nlet prompt = TEMPLATE;\nfor (const [k, val] of Object.entries(v)) {\n  const re = new RegExp('^(' + k + ':\\\\s+)\\\\[[^\\\\n]*\\\\]\\\\s*$', 'm');\n  prompt = prompt.replace(re, (m, pre) => pre + String(val));\n}\nprompt = prompt.replace(/^(INPUTDOCUMENT:\\s+)\\[[^\\n]*\\]\\s*$/m, (m, pre) => pre + 'el informe de la fase anterior, incluido al final de este mensaje');\nreturn [{ json: { prompt } }];"
+      },
+      "id": "c715d844-00cc-4d38-8801-850bfb8b7a08",
+      "name": "Prompt fase 3",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1328,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/SergioABRB/ux-workflow/main/templates/ux-templates-fase-3.html",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "plantilla_html"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "1f8401d8-f957-4219-b3ca-857a2f5e6301",
+      "name": "Descargar plantilla fase 3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1552,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $('Prompt fase 3').item.json.prompt }}\n\nProducto: {{ $('Brief del producto').item.json.producto }}\n\nEntregable de la fase 2:\n{{ $('Entregable fase 2').item.json.entregable_fase2 }}\n\nPlantillas HTML a rellenar:\n{{ $json.plantilla_html }}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "maxTokens": 32000
+        }
+      },
+      "id": "074e228c-4b3c-4dae-9c02-a4667a0f84a0",
+      "name": "Agente fase 3",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        128
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "OwQ6gnILycrynDfW",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1",
+              "name": "entregable_fase3",
+              "type": "string",
+              "value": "={{ $('Agente fase 3').item.json.merged_response }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "06c3e8c7-bdbb-4119-bf73-11e00e83a32e",
+      "name": "Entregable fase 3",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2128,
+        128
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Brief del producto": {
+      "main": [
+        [
+          {
+            "node": "Prompt fase 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt fase 1": {
+      "main": [
+        [
+          {
+            "node": "Descargar plantilla fase 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar plantilla fase 1": {
+      "main": [
+        [
+          {
+            "node": "Agente fase 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente fase 1": {
+      "main": [
+        [
+          {
+            "node": "Entregable fase 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entregable fase 1": {
+      "main": [
+        [
+          {
+            "node": "Aprobar fase 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aprobar fase 1": {
+      "main": [
+        [
+          {
+            "node": "Fase 1 aprobada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fase 1 aprobada?": {
+      "main": [
+        [
+          {
+            "node": "Prompt fase 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt fase 2": {
+      "main": [
+        [
+          {
+            "node": "Descargar plantilla fase 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar plantilla fase 2": {
+      "main": [
+        [
+          {
+            "node": "Agente fase 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente fase 2": {
+      "main": [
+        [
+          {
+            "node": "Entregable fase 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entregable fase 2": {
+      "main": [
+        [
+          {
+            "node": "Aprobar fase 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aprobar fase 2": {
+      "main": [
+        [
+          {
+            "node": "Fase 2 aprobada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fase 2 aprobada?": {
+      "main": [
+        [
+          {
+            "node": "Prompt fase 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt fase 3": {
+      "main": [
+        [
+          {
+            "node": "Descargar plantilla fase 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar plantilla fase 3": {
+      "main": [
+        [
+          {
+            "node": "Agente fase 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente fase 3": {
+      "main": [
+        [
+          {
+            "node": "Entregable fase 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "94ac429d-5a4a-4f93-a8da-07ed9e23f75e",
+  "meta": {
+    "instanceId": "062338203ee2acdb3652b313e9e7e21eec756a31ed08cc4066a04317dd687160"
+  },
+  "nodeGroups": [
+    {
+      "id": "ba53a02c-23ae-4d60-9bf3-eedc4e92fe3c",
+      "name": "Fase 1 - Estrategia",
+      "nodeIds": [
+        "f5e38aee-5669-4bf4-81ef-a9d435f12069",
+        "2fedac61-ee2c-4b99-9b83-4ecc58679fd3",
+        "c088a988-fb70-42e4-8a03-dabf138aba9a",
+        "65cfc0e3-7d9d-4a77-a899-d8d0da9cd844",
+        "5554c09e-311f-4ee7-a581-ca16b1a945b5",
+        "4a8f7709-435f-4d04-ac1a-892ea25c22f9"
+      ],
+      "description": "Rellena las plantillas de fase 1 con el brief del producto y espera tu aprobacion para continuar"
+    },
+    {
+      "id": "0563b5e6-ec69-48b1-88cb-ebfab7ff259e",
+      "name": "Fase 2 - Alcance",
+      "nodeIds": [
+        "5f5fef72-7f00-4c83-8675-ce06a9187a6e",
+        "0d0aacd9-81e4-4371-bc39-5646c5141cf3",
+        "1e1b6b76-5b97-4400-8c6c-1a6153d2e1b5",
+        "d793e1f3-c98b-481d-a8b0-8b730db7eb21",
+        "5c6918a6-7e73-4c01-a170-9b8be8f9f56f",
+        "46445427-5999-4fda-b130-ad0788d05fb4"
+      ],
+      "description": "Usa el entregable de fase 1 para rellenar las plantillas de fase 2 y espera tu aprobacion"
+    },
+    {
+      "id": "dea16992-9e9f-4e2b-ad52-35d9024759d6",
+      "name": "Fase 3 - Estructura",
+      "nodeIds": [
+        "c715d844-00cc-4d38-8801-850bfb8b7a08",
+        "1f8401d8-f957-4219-b3ca-857a2f5e6301",
+        "074e228c-4b3c-4dae-9c02-a4667a0f84a0",
+        "06c3e8c7-bdbb-4119-bf73-11e00e83a32e"
+      ],
+      "description": "Usa el entregable de fase 2 para rellenar las plantillas de fase 3. El flujo termina aquí con el entregable"
+    }
+  ],
+  "id": "5NSAFVeV91tpIMcn",
+  "tags": []
+}
