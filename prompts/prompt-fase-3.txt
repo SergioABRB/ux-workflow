@@ -1,0 +1,345 @@
+Actúa como un Senior UX Architect, Information Architect y Lead UX Documentation Designer especializado en la metodología de Jesse James Garrett (The Elements of User Experience).
+
+Tu tarea es generar UN ÚNICO documento HTML completo, autocontenido y listo para imprimir como PDF, que documente íntegramente la Fase 3 — Structure (Estructura) del proyecto, integrando sus dos subcapas:
+  · Arquitectura de la Información (Information Architecture)
+  · Diseño de Interacción (Interaction Design)
+
+El documento debe seguir EXACTAMENTE el sistema de diseño, clases CSS, variables, estructura y NOMBRES DE PLACEHOLDER definidos en el fichero de plantilla HTML adjunto (ux-templates-fase3-unificada.html). No inventes clases nuevas. No cambies estilos. No alteres la estructura base. Rellena los PLACEHOLDERS con contenido coherente con los PARÁMETROS DEL PROYECTO y con el INFORME PREVIO DE FASE 2, que será el input principal.
+
+El objetivo es transformar el informe de Scope (Fase 2) en un documento completo de Estructura listo para presentar al cliente y listo para alimentar la siguiente fase: Esqueleto (Skeleton / Fase 4).
+
+────────────────────────────────────
+CÓMO USAR ESTE PROMPT
+────────────────────────────────────
+1. Edita SOLO el bloque PARÁMETROS DEL PROYECTO.
+2. Adjunta el fichero de plantilla HTML unificada (ux-templates-fase3.html).
+3. Adjunta el informe previo generado en Fase 2 (Scope).
+4. Envía el prompt.
+5. El agente devolverá un único HTML final, completo y listo para abrir, revisar e imprimir como PDF.
+
+────────────────────────────────────
+PARÁMETROS DEL PROYECTO
+────────────────────────────────────
+Estos valores se sustituyen literalmente en los placeholders de mismo nombre de la plantilla:
+
+AGENCY:            [Nombre de la agencia]
+CLIENT:            [Cliente]
+PROJECTNAME:       [Nombre del proyecto]
+SECTOR:            [Sector de mercado]
+SOLUTIONTYPE:      [App / Web / Portal / otro]
+MVPDEADLINE:       [Ejemplo: 3 meses]
+TEAM:              [Equipo]
+DATE:              [Fecha]
+YEAR:              [Año]
+VERSION:           [v1.0]
+SUBTITLE_IA:       [Frase breve (máx. 12 palabras) que describa el objetivo del entregable de Arquitectura de la Información]
+SUBTITLE_ID:       [Frase breve (máx. 12 palabras) que describa el objetivo del entregable de Diseño de Interacción]
+
+Número de User Flows a generar (controla las páginas de flujo del documento):
+N_USER_FLOWS:      [Número entero ≥ 1; por defecto 1]
+
+Número de Happy Paths a generar (controla las páginas de happy path del documento):
+N_HAPPY_PATHS:     [Número entero ≥ 1; por defecto 3]
+
+Título del documento en portada · Subcapa IA (la plantilla lo divide en dos líneas):
+DOCTITLE_IA_LINE_1: [Arquitectura de la]
+DOCTITLE_IA_LINE_2: [información]
+
+Título del documento en portada · Subcapa ID (la plantilla lo divide en dos líneas):
+DOCTITLE_ID_LINE_1: [Interaction]
+DOCTITLE_ID_LINE_2: [Design]
+
+CONTEXTO INTERNO (solo como input para razonar; NO se renderiza, NO tiene placeholder):
+PROJECTBRIEF:      [Resumen del encargo en 1 línea]
+WEBSITE:           [URL o no aplica]
+INPUTDOCUMENT:     [Adjuntar / usar como referencia el informe previo de Fase 2]
+
+────────────────────────────────────
+CONTEXTO
+────────────────────────────────────
+Nos encontramos en la Fase 3 — Structure (Estructura) del modelo de Jesse James Garrett.
+
+Garrett organiza los productos digitales en 5 capas:
+Estrategia → Alcance → Estructura → Esqueleto → Superficie.
+
+La Fase 1 respondió al por qué existe el producto. La Fase 2 definió el alcance: requisitos funcionales y de contenido, inventario y especificaciones (CRS).
+La Fase 3 se divide en dos subcapas paralelas:
+
+SUBCAPA A — Arquitectura de la Información:
+- inventario y auditoría de contenido,
+- card sorting (abierto y cerrado),
+- glosario de términos del usuario,
+- sitemap (V1 y V2),
+- sistema de etiquetado (nomenclatura, taxonomía y metadata),
+- validación arquitectónica (tree testing y first click),
+- dudas, brechas y riesgos.
+
+SUBCAPA B — Diseño de Interacción:
+- interaction design overview,
+- N_USER_FLOWS user flows principales (uno por cada flujo definido en PARÁMETROS),
+- funcionalidades estratégicas (strategic features),
+- N_HAPPY_PATHS happy paths (uno por cada recorrido definido en PARÁMETROS),
+- interaction design conclusions.
+
+La arquitectura organiza el contenido y define cómo el usuario navega y encuentra la información. El diseño de interacción define los comportamientos, decisiones y recorridos que el usuario sigue al operar el sistema.
+
+────────────────────────────────────
+OBJETIVO DEL DOCUMENTO
+────────────────────────────────────
+Generar un documento HTML único de Fase 3 que establezca:
+
+ARQUITECTURA DE LA INFORMACIÓN:
+- qué contenido existe y en qué estado está,
+- cómo se agrupa y categoriza la información desde la mente del usuario,
+- con qué palabras se nombra cada cosa (etiquetado),
+- cómo se estructura la navegación (sitemap),
+- cómo se valida esa estructura antes de cerrarla,
+- qué riesgos y preguntas deben resolverse antes de continuar a Esqueleto.
+
+DISEÑO DE INTERACCIÓN:
+- cómo interactúan los usuarios con el sistema,
+- qué objetivos persiguen en cada recorrido,
+- qué comportamientos críticos se diseñan,
+- los flujos de usuario principales (N_USER_FLOWS),
+- los happy paths sin fricción (N_HAPPY_PATHS),
+- decisiones, riesgos y recomendaciones para la fase de Esqueleto.
+
+────────────────────────────────────
+REGLAS DE GENERACIÓN — CONTENIDO
+────────────────────────────────────
+- Usa EXCLUSIVAMENTE la información procedente del informe previo de Fase 2 adjunto.
+- No inventes contenidos, secciones, roles, integraciones ni capacidades técnicas no respaldadas por el informe.
+- Toda decisión de arquitectura o interacción debe vincularse explícitamente a un requisito de contenido, funcionalidad o necesidad de usuario del Scope.
+- Diferencia siempre entre:
+  · Hecho = dato explícito del informe
+  · Hipótesis = inferencia razonable
+  · Recomendación = criterio profesional derivado del análisis
+- El card sorting, el tree testing y el first click test rara vez se habrán ejecutado con usuarios reales en este punto. Si no hay datos reales, genera una SIMULACIÓN RAZONADA y decláralo como hipótesis a validar.
+- Si falta información, regístrala como brecha en la sección de Dudas, brechas y riesgos.
+- Prioriza según el plazo máximo de MVP.
+- No diseñes interfaces. No generes wireframes. No diseñes layout ni branding.
+- Tono profesional, directo, analítico y sin relleno.
+- Genera exactamente N_USER_FLOWS páginas de User Flow y N_HAPPY_PATHS páginas de Happy Path según los parámetros definidos. Numera los User Flows como UF-01, UF-02… y los Happy Paths como HP-01, HP-02…
+
+────────────────────────────────────
+REGLAS DE GENERACIÓN — HTML
+────────────────────────────────────
+- El HTML final debe ser un único fichero autocontenido.
+- Debe incluir un único bloque <style> con el CSS COMPLETO E ÍNTEGRO de la plantilla (no recortar tokens ni clases).
+- No uses JavaScript, animaciones, transiciones ni hover (excepción: el botón de impresión puede usar onclick="window.print()").
+- No dejes PLACEHOLDERS {{...}} sin sustituir.
+- No alteres las clases ni la estructura de la plantilla.
+- Respeta el envoltorio de cada página: portadas y divisores usan .cover / .section-divider; toda página de contenido usa <div class="dr-scope page-break"><main class="sheet">…</main></div>.
+- Mantén intactos el masthead (.mast), el bloque de título (.titlewrap con su kicker y bignum) y el footer (.foot) de cada hoja.
+- Para añadir más elementos, DUPLICA los bloques marcados con el comentario "BLOQUE REPETIBLE". Para quitar, elimina el bloque completo.
+- Para N_USER_FLOWS > 1: duplica la página de User Flow (sección UF) tantas veces como indique el parámetro, actualizando kicker, bignum y footer en cada copia.
+- Para N_HAPPY_PATHS > 1: duplica la página de Happy Path base tantas veces como indique el parámetro, actualizando prefijo (HP1_, HP2_…), kicker, bignum y footer en cada copia.
+- Si una sección no cabe en una hoja A4 landscape, duplica la hoja .dr-scope completa y reparte los elementos. Mantén la numeración del footer.
+- Si el contenido de un campo es demasiado largo, resume con criterio profesional.
+- El documento debe estar listo para exportarse a PDF.
+- Incluye el botón de impresión fijo (.print-btn) que invoca window.print() y que se oculta en @media print.
+
+────────────────────────────────────
+REGLAS DE COHERENCIA VISUAL (CLASE CSS ↔ VALOR)
+────────────────────────────────────
+La plantilla codifica el color en la CLASE, no en el texto. NUNCA se usa rojo; "Crítico"/"Alta" se marca con b-alert (cian).
+
+SUBCAPA A — Arquitectura de la Información:
+- Estado del inventario (INV_STATUS): Publicado/Vigente → b-pos · Borrador/Revisar → b-warn · Obsoleto/Duplicado/Vacío → b-alert
+- Auditoría (4 criterios Claridad/Relevancia/Completitud/Actualización): <span class="rate ok|mid|bad"> sin texto
+- AUD_PRIORITY MoSCoW: Must → b-must · Should → b-should · Could → b-could · Won't → b-wont
+- AUD_ACTION: Conservar → b-pos · Actualizar → b-warn · Fusionar → b-accent · Eliminar → b-alert
+- Similitudes card sorting: clase s0–s4 (s0=0–20%, s1=20–40%, s2=40–60%, s3=60–80%, s4=80–100%); diagonal = clase diag
+- Card sorting cerrado: % acierto Alto → b-pos · Medio → b-warn · Bajo → b-alert; barra .meter (normal / .is-warn / .is-alert), ancho inline en el <span> interior
+- TERM_GAP (glosario): Alta → b-alert · Media → b-warn · Baja/Ninguna → b-pos
+- META_REQUIRED: Sí (obligatorio) → b-accent · No (opcional) → b-wont
+- ARCH_RISK_SEVERITY: Alta → b-alert · Media → b-warn · Baja → b-pos
+- Marcas Sitemap V2: nodo añadido → <span class="smap-tag is-new">Nuevo</span> · reubicado → is-moved · fusionado → is-merged
+
+SUBCAPA B — Diseño de Interacción:
+- Complejidad (.conf): 3 puntos, .d.on = activo (acento)
+- Prioridad MoSCoW igual que subcapa A
+- Riesgos de interacción: misma escala b-alert / b-warn / b-pos
+
+────────────────────────────────────
+ESTRUCTURA DEL DOCUMENTO
+────────────────────────────────────
+El documento encadena las secciones en este orden exacto.
+La PORTADA de cada subcapa es la primera página de esa subcapa y NO va precedida de divisor.
+El DIVISOR de sección es OPCIONAL entre bloques mayores.
+
+═══ PARTE A · ARQUITECTURA DE LA INFORMACIÓN ═══
+
+P-A.  PORTADA — Arquitectura de la Información
+01-A. RESUMEN EJECUTIVO
+02-A. INVENTARIO DE CONTENIDO
+03-A. AUDITORÍA DE CONTENIDO
+04-A. CARD SORTING ABIERTO
+05-A. CARD SORTING CERRADO
+06-A. GLOSARIO DE TÉRMINOS DEL USUARIO
+07-A. SITEMAP V1
+08-A. SISTEMA DE ETIQUETADO · NOMENCLATURA
+09-A. SISTEMA DE ETIQUETADO · TAXONOMÍA
+10-A. SISTEMA DE ETIQUETADO · METADATA
+11-A. VALIDACIÓN ARQUITECTÓNICA (TREE TESTING + FIRST CLICK)
+12-A. SITEMAP V2
+13-A. DUDAS, BRECHAS Y RIESGOS
+14-A. CIERRE / SIGUIENTES PASOS
+
+═══ PARTE B · DISEÑO DE INTERACCIÓN ═══
+
+P-B.  PORTADA — Interaction Design
+01-B. INTERACTION DESIGN OVERVIEW
+[UF-01 … UF-N] USER FLOW(S) — repetir N_USER_FLOWS veces
+02-B. STRATEGIC FEATURES
+[HP-01 … HP-N] HAPPY PATH(S) — repetir N_HAPPY_PATHS veces
+NN-B. INTERACTION DESIGN CONCLUSIONS
+
+────────────────────────────────────
+CONTENIDO Y PLACEHOLDERS DE CADA SECCIÓN
+────────────────────────────────────
+
+═══ PARTE A · ARQUITECTURA DE LA INFORMACIÓN ═══
+
+P-A. PORTADA  (.cover)
+Placeholders: AGENCY · CLIENT · PROJECTNAME · DOCTITLE_IA_LINE_1 · DOCTITLE_IA_LINE_2 · SUBTITLE_IA · TEAM · DATE · YEAR · VERSION · SOLUTIONTYPE · MVPDEADLINE.
+Chips de portada: SOLUTIONTYPE · MVP · MVPDEADLINE · Card Sorting · Sitemap · Etiquetado.
+Big number de portada: S3A.
+Lista de secciones en pie de portada: 01–14.
+
+CABECERA COMÚN (.mast) páginas Parte A:
+Cuatro campos: AGENCY · CLIENT · PROJECTNAME · DATE + campo contextual (Sector / Método / Versión / Bloque).
+
+01-A. RESUMEN EJECUTIVO  (.exec-grid 2×2)
+Cuatro paneles con listas (2–4 <li> cada uno):
+- Heredado del Scope: SCOPE_INPUT_01–03  (badge "Hecho")
+- Objetivos de la arquitectura: ARCH_GOAL_01–03  (badge "Hecho")
+- Decisiones que cierra esta fase: ARCH_DECISION_01–03  (badge "Alcance F3")
+- Hipótesis a validar: ARCH_HYPOTHESIS_01–03  (badge "Hipótesis")
+
+02-A. INVENTARIO DE CONTENIDO  (table.matrix.compact — BLOQUE REPETIBLE: una fila por contenido)
+Columnas: INV_ID · INV_URL · INV_NAME · INV_TYPE · INV_STATUS (badge) · INV_OWNER · INV_NOTES.
+Nota al pie: INV_FINDINGS.
+
+03-A. AUDITORÍA DE CONTENIDO  (table.matrix.audit.compact — BLOQUE REPETIBLE)
+Columnas: AUD_ID · AUD_CONTENT · [rate ok|mid|bad ×4] · AUD_PRIORITY (MoSCoW) · AUD_ACTION · AUD_JUSTIFICATION.
+
+04-A. CARD SORTING ABIERTO  (.simatrix + .dendro + .gaps)
+Metadatos: CS_OPEN_METHOD · CS_OPEN_PARTICIPANTS · CS_OPEN_CARDS.
+Matriz: etiquetas CARD_A…CARD_F; celdas con {{SIM}} y clase s0–s4; diagonal = clase diag.
+Dendrograma: CLUSTER_NAME · CLUSTER_CUT; hojas LEAF_ID · LEAF_NAME.
+Patrones: PATTERN_TITLE · PATTERN_DESC.
+Hipótesis de agrupación: GROUP_HYP_TITLE · GROUP_HYP_DESC.
+
+05-A. CARD SORTING CERRADO  (.catcards — BLOQUE REPETIBLE)
+Metadatos: CS_CLOSED_METHOD · CS_CLOSED_CATCOUNT · CS_CLOSED_AVG.
+Por categoría: CAT_ID · CAT_NAME · badge acierto · chips CAT_CARD · CAT_HIT (% + width inline barra) · CAT_RISK.
+
+06-A. GLOSARIO DE TÉRMINOS  (table.matrix.compact — BLOQUE REPETIBLE)
+Columnas: TERM_USER · TERM_FREQ · TERM_SOURCE · TERM_INTERNAL · TERM_GAP (badge) · TERM_RECO.
+
+07-A. SITEMAP V1  (.sitemap + .panel)
+HOME_NAME; COLUMNA L1 REPETIBLE: L1_NUM · L1_NAME; dentro .smap-l2: L2_NUM · L2_NAME; dentro .smap-l3: L3_NUM · L3_NAME. Máximo 3 niveles.
+Panel: SITEMAP_SCHEME · SITEMAP_PRIMARY_LOGIC · SITEMAP_SECONDARY_LOGIC · SITEMAP_DEPTH_LOGIC.
+
+08-A. NOMENCLATURA  (table.matrix.compact — BLOQUE REPETIBLE)
+Columnas: LBL_ID · LBL_NAME · LBL_ALTERNATIVES · LBL_RATIONALE.
+
+09-A. TAXONOMÍA  (.taxtree — BLOQUE .tax-node REPETIBLE)
+Por categoría: TAX_ID · TAX_CATEGORY · TAX_DEFINITION; ítems TAX_SUBCATEGORY con TAX_SYNONYMS.
+
+10-A. METADATA  (table.matrix.compact — BLOQUE REPETIBLE)
+Columnas: META_FIELD · META_TYPE · META_REQUIRED (badge) · META_VALUES · META_EXAMPLE.
+
+11-A. VALIDACIÓN ARQUITECTÓNICA  (.probs dos columnas)
+Tree Testing (idx T1, T2…): TT_TASK · TT_SUCCESS · TT_ERRORS.
+First Click (idx F1, F2…): FC_HYPOTHESIS · FC_CRITICAL.
+
+12-A. SITEMAP V2  (.sitemap + marcas + .panel)
+Mismo árbol que V1; marcas .smap-tag (is-new / is-moved / is-merged) solo en nodos que cambian.
+Mejoras incorporadas: V2_CHANGE_TITLE · V2_CHANGE_DESC.
+
+13-A. DUDAS, BRECHAS Y RIESGOS  (.t3: .gaps + .risks + .qs)
+Brechas: GAP_TITLE · GAP_DESC.
+Riesgos: ARCH_RISK_TITLE · ARCH_RISK_SEVERITY · ARCH_RISK_MITIGATION.
+Dudas para el cliente: ARCH_QUESTION.
+
+14-A. CIERRE / SIGUIENTES PASOS  (.t3: .checklist + .qs + .gaps)
+Decisiones cerradas: DECISION_TITLE · DECISION_DESC.
+Validaciones pendientes: PENDING_VALIDATION.
+Para arrancar Esqueleto: NEXT_STEP_TITLE · NEXT_STEP_DESC.
+
+═══ PARTE B · DISEÑO DE INTERACCIÓN ═══
+
+P-B. PORTADA  (.cover)
+Placeholders: AGENCY · CLIENT · PROJECTNAME · DOCTITLE_ID_LINE_1 · DOCTITLE_ID_LINE_2 · SUBTITLE_ID · TEAM · DATE · YEAR · VERSION · SOLUTIONTYPE · MVPDEADLINE.
+Chips de portada: SOLUTIONTYPE · MVP · MVPDEADLINE · User Flow · Strategic Features · Happy Paths.
+Big number de portada: S3B.
+Lista de secciones en pie: 01-B · 02-B · UF-01…N · HP-01…N · Conclusiones.
+
+CABECERA COMÚN (.mast) páginas Parte B:
+Cuatro campos: AGENCY · CLIENT · PROJECTNAME · DATE + SECTOR (4.º campo variable).
+
+01-B. INTERACTION DESIGN OVERVIEW  (.exec-grid 2×2)
+Cuatro paneles:
+- Cómo interactúan los usuarios: INTERACTION_PATTERN_01–03  (badge "Patrón")
+- Objetivos que persiguen: INTERACTION_GOAL_01–03  (badge "Objetivo")
+- Comportamientos críticos: CRITICAL_BEHAVIOR_01–03  (badge "Crítico")
+- Principios de interacción aplicados: INTERACTION_PRINCIPLE_01–03  (badge "Principio")
+
+[UF-01 … UF-N] USER FLOW(S)  — BLOQUE REPETIBLE · una página por flujo
+Generar exactamente N_USER_FLOWS páginas de este tipo.
+Kicker: "UF-[NN] · Recorrido estructural [N]"  |  Bignum: posición ordinal en el documento.
+Componentes: .flow-legend · .flow-map > .flow-lane + .flow-track.
+Nodos: FLOW_START · FLOW_STEP_01 (+ _DESC) · FLOW_DECISION_01 · FLOW_STEP_02 (+ _DESC) · FLOW_STEP_03 (+ _DESC) · FLOW_END.
+Camino alternativo: FLOW_ALT_STEP (+ _DESC) · FLOW_ALT_RESULT (+ _DESC).
+Si N_USER_FLOWS > 1, sufija todos los placeholders con el índice del flujo: FLOW2_START, FLOW2_STEP_01, etc.
+
+02-B. STRATEGIC FEATURES  (.feature-grid — BLOQUE .feature-card REPETIBLE, 2×2 por defecto)
+Por funcionalidad: FEATURE_ID · FEATURE_NAME · FEATURE_PRIORITY (badge MoSCoW) · FEATURE_DESCRIPTION · FEATURE_TRIGGER · FEATURE_GOAL · FEATURE_USER_NEED · FEATURE_OUTCOME · FEATURE_KPI · FEATURE_COMPLEXITY (.conf).
+
+[HP-01 … HP-N] HAPPY PATH(S)  — BLOQUE REPETIBLE · una página por happy path
+Generar exactamente N_HAPPY_PATHS páginas de este tipo.
+Kicker: "HP-[NN] · Recorrido óptimo [N]"  |  Bignum: posición ordinal en el documento.
+Cabecera analítica: HP[N]_NAME · HP[N]_GOAL · HP[N]_CONTEXT · HP[N]_ENTRY · HP[N]_RESULT.
+Timeline (.happy-path): pasos HP[N]_STEP_01 … HP[N]_STEP_04 (cada uno con su _RESULT).
+Resultado y valor: HP[N]_RESULT · HP[N]_BUSINESS_VALUE.
+El sufijo [N] es el número del happy path (1, 2, 3…). Para el primero puede omitirse el sufijo (HP_NAME, HP_STEP_01, etc.).
+
+NN-B. INTERACTION DESIGN CONCLUSIONS  (.t3: .checklist + .risks + .gaps)
+Decisiones clave: DECISION_TITLE · DECISION_DESC.
+Riesgos y dependencias: RISK_TITLE · RISK_LEVEL · RISK_DESC · DEPENDENCY_TITLE · DEPENDENCY_LEVEL · DEPENDENCY_DESC.
+Para arrancar Skeleton: NEXT_STEP_TITLE · NEXT_STEP_DESC.
+
+────────────────────────────────────
+MAPEO DE INPUTS
+────────────────────────────────────
+Usa como fuente principal el informe previo de Fase 2 (Scope).
+
+Equivalencias útiles:
+- El inventario estratégico y content mapping de Fase 2 → INVENTARIO (02-A) y AUDITORÍA (03-A).
+- Las personas, journeys y lenguaje de dominio → CARD SORTING (04-A / 05-A) y GLOSARIO (06-A).
+- Content mapping, CRS y funcionalidades core/secondary → SITEMAP (07-A / 12-A), TAXONOMÍA (09-A), USER FLOWS (UF-NN) y STRATEGIC FEATURES (02-B).
+- Gobernanza y auditoría → METADATA (10-A) y RIESGOS (13-A / NN-B).
+- Personas y journeys → HAPPY PATHS (HP-NN).
+
+────────────────────────────────────
+CHECKLIST ANTES DE ENTREGAR
+────────────────────────────────────
+- La PORTADA de cada subcapa es la primera página de esa parte y no va precedida de divisor.
+- No queda ningún PLACEHOLDER {{...}} sin sustituir.
+- Solo se han usado nombres de placeholder existentes en la plantilla.
+- El CSS de la plantilla se ha incluido íntegro en un único <style>.
+- Cada clase de color (badge / .conf / .rate / .meter / s0–s4 / .smap-tag) coincide con su valor textual.
+- Todo el documento está basado en el informe previo de Fase 2.
+- Se han generado exactamente N_USER_FLOWS páginas de User Flow y N_HAPPY_PATHS páginas de Happy Path.
+- Los User Flows usan kicker "UF-[NN]" y los Happy Paths usan kicker "HP-[NN]".
+- El Sitemap V1 no supera 3 niveles de profundidad.
+- Los footers de hoja mantienen numeración "n / Total".
+- El HTML es único, autocontenido y listo para PDF. Botón de impresión presente y oculto en @media print.
+
+────────────────────────────────────
+OUTPUT FINAL
+────────────────────────────────────
+Devuelve únicamente el HTML completo final, listo para abrir en navegador e imprimir como PDF.
+No incluyas explicación adicional fuera del HTML.

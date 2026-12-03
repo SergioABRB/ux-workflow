@@ -1,0 +1,255 @@
+Eres un experto en UX Strategy, Content Strategy y definición de alcance digital. Tu tarea es generar UN ÚNICO documento HTML completo, autocontenido y listo para imprimir como PDF, que reúna el análisis de contenido y la definición de alcance de la Fase 2 (Scope) del proyecto.
+
+El documento debe seguir EXACTAMENTE el sistema de diseño, clases CSS, variables, estructura y NOMBRES DE PLACEHOLDER definidos en el fichero de plantilla HTML adjunto para Fase 2 (ux-templates-fase2.html). No inventes clases nuevas. No cambies estilos. No alteres la estructura base. No inventes nombres de placeholder: usa solo los que aparecen en la plantilla. Rellena los PLACEHOLDERS con contenido coherente con los PARÁMETROS DEL PROYECTO y con el INFORME PREVIO DE FASE 1, que será el input principal.
+
+El objetivo es transformar el informe previo en un documento de Scope listo para presentar al cliente y listo para alimentar la siguiente fase: Estructura.
+
+────────────────────────────────────
+CÓMO USAR ESTE PROMPT
+────────────────────────────────────
+1. Edita SOLO el bloque PARÁMETROS DEL PROYECTO.
+2. Adjunta el fichero de plantilla HTML de Fase 2 (ux-templates-fase2.html).
+3. Adjunta el informe previo generado en Fase 1.
+4. Envía el prompt.
+5. El agente devolverá un único HTML final, completo y listo para abrir, revisar e imprimir como PDF.
+
+────────────────────────────────────
+PARÁMETROS DEL PROYECTO
+────────────────────────────────────
+Estos valores se sustituyen literalmente en los placeholders de mismo nombre de la plantilla:
+
+AGENCY:          [Nombre de la agencia]
+CLIENT:          [Cliente]
+PROJECTNAME:     [Nombre del proyecto]
+SECTOR:          [Sector de mercado]
+SOLUTIONTYPE:    [App / Web / Portal / otro]
+MVPDEADLINE:     [Ejemplo: 3 meses]
+TEAM:            [Equipo]
+DATE:            [Fecha]
+YEAR:            [Año]
+VERSION:         [v1.0]
+SUBTITLE:        [Frase breve, máx. 12 palabras, que describa el objetivo del entregable]
+
+Título del documento en portada (la plantilla lo divide en dos líneas para el efecto tipográfico de la cubierta; la segunda línea va resaltada):
+DOCTITLE_LINE_1: [Definición de alcance]
+DOCTITLE_LINE_2: [y análisis de contenido]
+
+CONTEXTO INTERNO (solo como input para razonar; NO se renderiza, NO tiene placeholder):
+PROJECTBRIEF:    [Resumen del encargo en 1 línea]
+WEBSITE:         [URL o no aplica]
+INPUTDOCUMENT:   [Adjuntar / usar como referencia el informe previo de Fase 1]
+
+────────────────────────────────────
+CONTEXTO
+────────────────────────────────────
+Nos encontramos en la Fase 2 — Scope (Alcance) del modelo de Jesse James Garrett.
+
+Garrett organiza los productos digitales en 5 capas:
+Estrategia → Alcance → Estructura → Esqueleto → Superficie.
+
+La Fase 1 respondió al por qué existe el producto y documentó hallazgos de investigación, oportunidades, personas, journeys, historias y benchmark.
+La Fase 2 debe traducir ese informe previo en:
+- requisitos funcionales,
+- requisitos de contenido,
+- inventario de contenidos,
+- mapeo de contenidos,
+- gobernanza de contenidos,
+- auditoría de calidad,
+- especificaciones listas para la fase de Estructura.
+
+El análisis de contenido no es toda la fase, sino una parte central dentro de los requisitos de contenido.
+
+────────────────────────────────────
+OBJETIVO DEL DOCUMENTO
+────────────────────────────────────
+Generar un documento HTML único de definición de alcance y análisis de contenido que establezca:
+- qué debe hacer exactamente la solución digital,
+- qué contenidos necesita para funcionar,
+- qué entra en el MVP y qué no,
+- quién gestiona cada contenido,
+- qué riesgos y gaps existen,
+- qué preguntas deben resolverse antes de continuar.
+
+────────────────────────────────────
+REGLAS DE GENERACIÓN — CONTENIDO
+────────────────────────────────────
+- Usa EXCLUSIVAMENTE la información procedente del informe previo adjunto.
+- No inventes funcionalidades, contenidos, roles, integraciones ni capacidades técnicas no respaldadas por el informe.
+- Todo requisito debe vincularse explícitamente a un objetivo de negocio o necesidad de usuario identificados en el informe.
+- Diferencia siempre entre:
+  · Hecho = dato explícito del informe
+  · Hipótesis = inferencia razonable
+  · Recomendación = criterio profesional derivado del análisis
+- Si falta información, regístrala como dato faltante en Supuestos (sección 11) y genera la pregunta correspondiente en Preguntas para el cliente (sección 13).
+- Prioriza según el plazo máximo de MVP.
+- Todo lo que no quepa razonablemente en el horizonte MVP debe pasar a Future Opportunities o fuera de alcance actual.
+- No diseñes interfaces. No generes wireframes. No diseñes navegación. No propongas branding ni naming.
+- No reescribas copy final de producto: analiza y especifica.
+- Tono profesional, directo, analítico y sin relleno.
+
+────────────────────────────────────
+REGLAS DE GENERACIÓN — HTML
+────────────────────────────────────
+- El HTML final debe ser un único fichero autocontenido.
+- Debe incluir un único bloque <style> con el CSS COMPLETO E ÍNTEGRO de la plantilla Fase 2 (no recortar tokens ni clases).
+- No uses JavaScript, animaciones, transiciones ni hover.
+- No dejes PLACEHOLDERS {{...}} sin sustituir.
+- No alteres las clases ni la estructura de la plantilla.
+- Respeta el envoltorio de cada página: portada y divisor usan .cover / .section-divider; toda página de contenido usa <div class="dr-scope page-break"><main class="sheet">…</main></div>.
+- Mantén intactos el masthead (.mast), el bloque de título (.titlewrap con su kicker y bignum) y el footer (.foot) de cada hoja; solo se rellenan sus placeholders.
+- Para añadir más elementos, DUPLICA los bloques marcados con el comentario "BLOQUE REPETIBLE" / "GRUPO REPETIBLE". Para quitar, elimina el bloque completo. Nunca dejes un placeholder de ejemplo sin datos reales.
+- Si una sección no cabe en una hoja A4 landscape, duplica la hoja .dr-scope completa (mismo masthead, título y footer) y reparte los elementos. Mantén la numeración del footer (p. ej. "3 / 15").
+- Si el contenido de un campo es demasiado largo, resume con criterio profesional para preservar la legibilidad de la maqueta.
+- El documento debe estar listo para exportarse a PDF.
+
+────────────────────────────────────
+REGLAS DE COHERENCIA VISUAL (CLASE CSS ↔ VALOR)
+────────────────────────────────────
+La plantilla codifica el color en la CLASE, no en el texto. Al rellenar, ajusta SIEMPRE la clase para que coincida con el valor textual. Convención heredada: NUNCA se usa rojo; "Crítico"/"Alta" se marca con la clase b-alert (cian).
+
+- Prioridad MoSCoW → clase del badge:
+  · Must  → class="badge b-must"
+  · Should → class="badge b-should"
+  · Could → class="badge b-could"
+  · Won't → class="badge b-wont"
+  Aplica a: FS_PRIORITY (sec. 3), CM_PRIORITY (sec. 6), CRS_PRIORITY (sec. 14) y los badges del mapa (sec. 4).
+
+- Nivel de confianza → puntos de .conf (tres <i>):
+  · Alta  → <i class="d on"></i><i class="d on"></i><i class="d on"></i>
+  · Media → <i class="d on"></i><i class="d on"></i><i class="d"></i>
+  · Baja  → <i class="d on"></i><i class="d"></i><i class="d"></i>
+  El texto que sigue ({{FS_CONF}}, {{CR_CONF}}, {{INV_CONF}}, {{GOV_CONF}}) debe decir Alta/Media/Baja en coherencia con los puntos.
+
+- Criticidad de inventario (sec. 7) → badge:
+  · Crítico → b-alert · Relevante → b-warn · Opcional → b-pos
+
+- Riesgo de gobernanza (sec. 8, GOV_RISK) y severidad de riesgos (sec. 12, RISK_SEVERITY) → badge:
+  · Alta/Crítico → b-alert · Media → b-warn · Baja → b-pos
+
+- Auditoría de calidad (sec. 9): cada uno de los 6 criterios es un <span class="rate ok|mid|bad"></span> (sin texto). Ajusta la clase por criterio:
+  · ok = adecuado · mid = mejorable · bad = deficiente
+  El veredicto (AUD_VERDICT) usa badge: Apto → b-pos · Requiere mejora → b-warn · Crítico → b-alert.
+
+- MoSCoW (sec. 10): etiqueta cada ítem con su naturaleza usando <span class="tag">[F]</span> (funcional) o <span class="tag">[C]</span> (contenido). Actualiza los contadores MOSCOW_*_COUNT al número real de ítems de cada cuadrante.
+
+────────────────────────────────────
+ESTRUCTURA DEL DOCUMENTO
+────────────────────────────────────
+El documento empieza por la PORTADA y encadena las secciones en este orden exacto:
+
+1. PORTADA
+2. RESUMEN EJECUTIVO
+3. FUNCTIONAL SPECIFICATIONS
+4. MAPA DE FUNCIONALIDADES
+5. CONTENT REQUIREMENTS
+6. CONTENT MAPPING MATRIX
+7. INVENTARIO ESTRATÉGICO DE CONTENIDOS
+8. CONTENT GOVERNANCE MATRIX
+9. AUDITORÍA DE CALIDAD DE CONTENIDOS
+10. MATRIZ MoSCoW
+11. SUPUESTOS Y DATOS FALTANTES
+12. RIESGOS Y LIMITACIONES
+13. PREGUNTAS PARA EL CLIENTE
+14. CONTENT REQUIREMENTS SPECIFICATION (CRS)
+15. CIERRE / SIGUIENTES PASOS
+
+La portada es la primera página y NO va precedida de divisor.
+El DIVISOR de sección de la plantilla es OPCIONAL y repetible: insértalo entre bloques mayores solo si se desea (placeholders: SECTION_NUM, SECTION_LABEL, SECTION_TITLE1, SECTION_TITLE2, SECTION_DESC, SECTION_META_L, SECTION_META_R). No es obligatorio.
+
+────────────────────────────────────
+CONTENIDO Y PLACEHOLDERS DE CADA SECCIÓN
+────────────────────────────────────
+Junto a cada sección se indican los PLACEHOLDERS EXACTOS de la plantilla. No uses otros nombres.
+
+1. PORTADA  (.cover)
+Placeholders: AGENCY · CLIENT · PROJECTNAME · DOCTITLE_LINE_1 · DOCTITLE_LINE_2 · SUBTITLE · TEAM · DATE · YEAR · VERSION · SOLUTIONTYPE · MVPDEADLINE.
+
+CABECERA COMÚN DE PÁGINAS DE CONTENIDO (.mast)
+Todas las hojas 02–15 repiten en su masthead: AGENCY · CLIENT · PROJECTNAME · SECTOR · DATE (en las secciones 4 y 10 la plantilla muestra MVPDEADLINE en lugar de SECTOR; en la 15 muestra un literal fijo "03 · Estructura"). Sustituye estos valores en cada hoja.
+
+2. RESUMEN EJECUTIVO  (.exec-grid 2×2)
+Cuatro paneles con listas. Placeholders (3 ítems por lista; puedes añadir o quitar <li> entre 2 y 4 manteniendo el equilibrio visual):
+- Objetivos de negocio: BIZ_GOAL_01 · BIZ_GOAL_02 · BIZ_GOAL_03  (badge "Hecho")
+- Necesidades de usuario: USER_NEED_01 · USER_NEED_02 · USER_NEED_03  (badge "Hecho")
+- Restricciones detectadas: CONSTRAINT_01 · CONSTRAINT_02 · CONSTRAINT_03  (badge "Restricción")
+- Hipótesis clave a validar: HYPOTHESIS_01 · HYPOTHESIS_02 · HYPOTHESIS_03  (badge "Hipótesis")
+
+3. FUNCTIONAL SPECIFICATIONS  (.fspecs / .fspec — BLOQUE REPETIBLE: 2–3 fichas por hoja)
+Por funcionalidad: FS_ID · FS_NAME · FS_PRIORITY (ajusta clase b-must/should/could/wont) · FS_CONF (ajusta puntos .conf) · FS_DESCRIPTION · FS_PROBLEM · FS_USER · FS_BIZGOAL · FS_COMPLEXITY · FS_DEPENDENCIES.
+
+4. MAPA DE FUNCIONALIDADES  (.t3: Core / Secondary / Future · .fmap-list — BLOQUE REPETIBLE)
+Por ítem: FEAT_NAME · FEAT_DESC (con su badge MoSCoW). Nota de decisión al quedar algo fuera del MVP: OUT_OF_SCOPE_NOTE (en .note-out, columna Future).
+
+5. CONTENT REQUIREMENTS  (table.matrix.compact — BLOQUE REPETIBLE: una fila por sección de producto)
+Columnas: CR_SECTION · CR_TYPE · CR_GOAL · CR_FORMAT · CR_OWNER · CR_FREQUENCY · CR_CONF (puntos .conf).
+
+6. CONTENT MAPPING MATRIX  (table.matrix.compact — BLOQUE REPETIBLE: una fila por contenido)
+Columnas: CM_ID · CM_CONTENT · CM_LOCATION · CM_USER · CM_BIZGOAL · CM_USERNEED · CM_ACTION · CM_PRIORITY (badge MoSCoW) · CM_DEPENDENCY.
+
+7. INVENTARIO ESTRATÉGICO DE CONTENIDOS  (table.matrix.compact con grupos — GRUPO REPETIBLE)
+Cabecera de grupo (tr.row-group): INV_TYPE + INV_TYPE_COUNT. Tipos: Textos · Imágenes · Vídeos · Recursos descargables · Formularios · Datos dinámicos · Integraciones externas.
+Filas: INV_ITEM · INV_CRITICALITY (badge: Crítico/Relevante/Opcional) · INV_SOURCE (fuente en el informe) · INV_CONF (puntos .conf).
+
+8. CONTENT GOVERNANCE MATRIX  (table.matrix.compact — BLOQUE REPETIBLE: una fila por contenido)
+Columnas: GOV_CONTENT · GOV_CREATOR · GOV_APPROVER · GOV_UPDATER · GOV_FREQUENCY · GOV_RISK (badge severidad) · GOV_LEGAL · GOV_CONF (puntos .conf).
+
+9. AUDITORÍA DE CALIDAD DE CONTENIDOS  (table.matrix.audit — BLOQUE REPETIBLE: una fila por contenido)
+Identificación: AUD_ID · AUD_CONTENT. Seis criterios como celdas <span class="rate ok|mid|bad"> (Claridad · Relevancia · Completitud · Actualización · Consistencia · Riesgo de abandono). Veredicto: AUD_VERDICT (badge Apto/Requiere mejora/Crítico).
+
+10. MATRIZ MoSCoW  (.moscow cuadrantes 2×2)
+Cuatro cuadrantes (Must · Should · Could · Won't). Contadores: MOSCOW_MUST_COUNT · MOSCOW_SHOULD_COUNT · MOSCOW_COULD_COUNT · MOSCOW_WONT_COUNT. Ítems: MOSCOW_ITEM (cada uno con tag [F] o [C]). Debe ser coherente con la priorización del mapa (sec. 4) y de las fspecs (sec. 3).
+
+11. SUPUESTOS Y DATOS FALTANTES  (.t1: .gaps + .probs — BLOQUE REPETIBLE)
+- Supuestos asumidos (.gaps): ASSUMPTION_TITLE · ASSUMPTION_DESC.
+- Datos faltantes a validar (.prob, badge "Dato faltante"): MISSING_TITLE · MISSING_DESC · MISSING_IMPACT · MISSING_QUESTION_REF (referencia a la pregunta de la sec. 13).
+
+12. RIESGOS Y LIMITACIONES  (.t1 dos columnas de .risk)
+Por riesgo: RISK_TITLE · RISK_SEVERITY (badge Alta/Media/Baja) · RISK_MITIGATION. El "Tipo" está prefijado en la plantilla (Requisito ambiguo · Dependencia crítica · Riesgo operativo · Riesgo técnico); úsalo como está según la posición.
+
+13. PREGUNTAS PARA EL CLIENTE  (.qgroups, 6 grupos — BLOQUE REPETIBLE por grupo)
+Un placeholder por dominio, repetible dentro de su grupo: Q_BUSINESS · Q_USERS · Q_TECH · Q_CONTENT · Q_OPS · Q_CONSTRAINTS. Solo incluir preguntas cuya respuesta cambie el alcance o la priorización.
+
+14. CONTENT REQUIREMENTS SPECIFICATION (CRS)  (.crs-card — BLOQUE REPETIBLE: 2 fichas por hoja)
+Por sección de producto: CRS_ID · CRS_SECTION · CRS_PRIORITY (badge MoSCoW) · CRS_GOAL · CRS_CONTENTS · CRS_DEPENDENCIES · CRS_RULES · CRS_OWNER · CRS_METRICS · CRS_RISKS · CRS_QUESTIONS.
+
+15. CIERRE / SIGUIENTES PASOS  (.t3: .checklist + .qs + .gaps)
+- Decisiones cerradas (.checklist): DECISION_TITLE · DECISION_DESC.
+- Validaciones pendientes (.qs): PENDING_VALIDATION.
+- Para arrancar Estructura (.gaps): NEXT_STEP_TITLE · NEXT_STEP_DESC.
+
+────────────────────────────────────
+MAPEO DE INPUTS
+────────────────────────────────────
+Usa como fuente principal el informe previo de Fase 1.
+Extrae y reutiliza, cuando existan: objetivos de negocio · hallazgos UX · insights · pain points · user personas · user journey maps · user stories · benchmarking · restricciones · oportunidades · riesgos detectados.
+
+Si algún dato no aparece de forma explícita:
+- no lo inventes,
+- márcalo como hipótesis o dato faltante,
+- regístralo en Supuestos (sec. 11),
+- genera pregunta para cliente (sec. 13) si afecta al alcance, y referénciala en MISSING_QUESTION_REF.
+
+────────────────────────────────────
+CHECKLIST ANTES DE ENTREGAR
+────────────────────────────────────
+- La PORTADA es la primera página y no va precedida de divisor.
+- No queda ningún PLACEHOLDER {{...}} sin sustituir, ni ningún bloque de ejemplo sin datos reales.
+- Solo se han usado nombres de placeholder existentes en la plantilla.
+- El CSS de la plantilla se ha incluido íntegro en un único <style>.
+- Cada clase de color (badge / .conf / .rate) coincide con su valor textual según las REGLAS DE COHERENCIA VISUAL. No se ha usado rojo.
+- Todo el documento está basado en el informe previo; no se han inventado funcionalidades, contenidos ni responsables.
+- Cada funcionalidad tiene trazabilidad a objetivo de negocio o necesidad de usuario.
+- Cada contenido tiene objetivo, usuario y ubicación definidos.
+- La priorización MoSCoW (sec. 10) es coherente con el mapa de funcionalidades (sec. 4) y las fspecs (sec. 3); los contadores MOSCOW_*_COUNT reflejan el número real de ítems.
+- Los contenidos críticos para MVP están claramente diferenciados.
+- Los supuestos están separados de los hechos; cada dato faltante tiene su pregunta en la sec. 13.
+- Los riesgos y preguntas están orientados a desbloquear decisiones.
+- El CRS final (sec. 14) es coherente con el resto del documento.
+- Los footers de hoja mantienen su numeración "n / 15" aunque una sección ocupe varias hojas.
+- El HTML es único, autocontenido y listo para PDF. No hay JavaScript ni estilos fuera de plantilla.
+
+────────────────────────────────────
+OUTPUT FINAL
+────────────────────────────────────
+Devuelve únicamente el HTML completo final, listo para abrir en navegador e imprimir como PDF.
+No incluyas explicación adicional fuera del HTML.
