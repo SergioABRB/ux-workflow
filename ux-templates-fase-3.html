@@ -1,0 +1,4211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fase 03 · Structure — Arquitectura de la Información + Diseño de Interacción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   1. TOKENS GLOBALES
+══════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #F8F7F4;
+  --ink: #1E293B;
+  --muted: #64748B;
+  --line: #E2E1DC;
+  --card: #FFFFFF;
+  --accent: #06B6D4;
+  --violet: #534AB7;
+  --green: #0E9488;
+  --blue: #534AB7;
+  --purple: #7C5CFF;
+  --gold: #0369A1;
+  --brown: #475569;
+  --dark-bg: #16202E;
+  --dark-surface: #1E293B;
+  --dark-surface2: #273548;
+  --dark-border: rgba(255,255,255,0.10);
+  --dark-muted: #7C8AA0;
+  --dark-muted2: #AAB6C8;
+  --dark-ink: #F1F3F7;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   2. RESET + PRINT COLOR
+══════════════════════════════════════════════════════════════ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  color-adjust: exact !important;
+}
+
+@media print {
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3. BODY
+══════════════════════════════════════════════════════════════ */
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 10pt;
+  line-height: 1.5;
+  background: white;
+  color: var(--ink);
+  margin: 0;
+  padding: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   4. PAGINACIÓN
+══════════════════════════════════════════════════════════════ */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+.page-break {
+  page-break-after: always;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   5. FOOTERS
+══════════════════════════════════════════════════════════════ */
+.page-footer {
+  position: absolute;
+  bottom: 5mm;
+  right: 8mm;
+  font-size: 7pt;
+  color: rgba(255,255,255,0.2);
+  font-weight: 400;
+}
+
+.page-footer-light {
+  position: absolute;
+  bottom: 5mm;
+  right: 8mm;
+  font-size: 7pt;
+  color: var(--muted);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   6. BOTÓN IMPRIMIR
+══════════════════════════════════════════════════════════════ */
+.print-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 999;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 11pt;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  transition: background 0.15s;
+}
+.print-btn:hover {
+  background: #0f172a;
+}
+
+@media print {
+  .print-btn {
+    display: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   7. PORTADA .cover
+══════════════════════════════════════════════════════════════ */
+.cover {
+  width: 297mm;
+  height: 210mm;
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cover-noise {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.cover-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 20mm 20mm;
+  pointer-events: none;
+}
+
+.cover-accent-line {
+  position: absolute;
+  top: 0;
+  left: 60mm;
+  width: 2px;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+.cover-big-num {
+  position: absolute;
+  right: 8mm;
+  top: 6mm;
+  font-size: 80pt;
+  font-weight: 900;
+  color: rgba(255,255,255,0.05);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cover-inner {
+  position: relative;
+  z-index: 2;
+  padding: 14mm 14mm 0 14mm;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.cover-label {
+  font-size: 7.5pt;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 6mm;
+}
+
+.cover-title {
+  font-size: 26pt;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin-bottom: 4mm;
+}
+
+.cover-title span {
+  color: var(--accent);
+}
+
+.cover-subtitle {
+  font-size: 9.5pt;
+  color: var(--dark-muted2);
+  max-width: 140mm;
+  line-height: 1.5;
+  margin-bottom: 6mm;
+}
+
+.cover-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8mm;
+}
+
+.cover-chip {
+  font-size: 7pt;
+  font-weight: 600;
+  color: var(--dark-muted2);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 99px;
+  padding: 2px 9px;
+  letter-spacing: 0.05em;
+  background: rgba(255,255,255,0.04);
+}
+
+.cover-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 14mm 6mm 14mm;
+}
+
+.cover-footer-left {
+  font-size: 7pt;
+  color: var(--dark-muted);
+  line-height: 1.6;
+}
+
+.cover-section-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px 16px;
+  max-width: 100mm;
+  text-align: right;
+}
+
+.cover-section-item {
+  font-size: 6.5pt;
+  color: var(--dark-muted);
+  white-space: nowrap;
+}
+
+.cover-section-item::before {
+  content: '—  ';
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   8. DIVISOR .section-divider
+══════════════════════════════════════════════════════════════ */
+.section-divider {
+  width: 297mm;
+  height: 210mm;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+}
+
+.divider-accent-bar {
+  width: 60mm;
+  background: var(--ink);
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10mm;
+}
+
+.divider-num {
+  position: absolute;
+  top: 8mm;
+  left: 10mm;
+  font-size: 52pt;
+  font-weight: 900;
+  color: rgba(255,255,255,0.08);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.divider-inner {
+  flex: 1;
+  padding: 16mm 14mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+.divider-content {
+  max-width: 170mm;
+}
+
+.divider-label {
+  font-size: 7.5pt;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 5mm;
+}
+
+.divider-title {
+  font-size: 30pt;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin-bottom: 6mm;
+}
+
+.divider-title span {
+  color: var(--accent);
+}
+
+.divider-desc {
+  font-size: 10pt;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 140mm;
+}
+
+.divider-footer {
+  position: absolute;
+  bottom: 6mm;
+  left: 0;
+  right: 0;
+  padding: 0 14mm;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.divider-footer span {
+  font-size: 7pt;
+  color: var(--muted);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   9. SISTEMA .dr-scope
+══════════════════════════════════════════════════════════════ */
+.dr-scope {
+  --ink: #1E293B;
+  --ink2: #334155;
+  --slate: #475569;
+  --mute: #64748B;
+  --line: #E2E1DC;
+  --line2: #D6D5CF;
+  --fill: #F1F0EC;
+  --fill2: #E9E8E3;
+  --paper: #FFFFFF;
+  --canvas: #ECEBE6;
+  --accent: #534AB7;
+  --accent-soft: #ECEBF8;
+  --accent-line: #CFCBED;
+  --pos: #0E9488;
+  --pos-bg: #E3F5F2;
+  --warn: #0369A1;
+  --warn-bg: #E2F1F8;
+  --alert: #06B6D4;
+  --alert-bg: #E0F7FB;
+}
+
+@media screen {
+  .dr-scope {
+    width: 297mm;
+    min-height: 210mm;
+    max-height: 210mm;
+    overflow: hidden;
+    position: relative;
+    background: var(--paper);
+    padding: 9mm 10mm 9mm 10mm;
+  }
+}
+
+@media print {
+  .dr-scope {
+    width: 297mm;
+    height: 210mm;
+    overflow: hidden;
+    position: relative;
+    background: var(--paper);
+    padding: 9mm 10mm 9mm 10mm;
+  }
+}
+
+/* MAST / BRAND */
+.mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4mm;
+  border-bottom: 1.5px solid var(--line);
+  margin-bottom: 4mm;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mark {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.brand-tx {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  font-size: 6.5pt;
+  color: var(--mute);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.meta-k {
+  font-size: 6pt;
+  color: var(--mute);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.meta-v {
+  font-size: 6.5pt;
+  color: var(--ink2);
+  font-weight: 500;
+}
+
+.meta-k + .meta-v::before {
+  content: ' ';
+}
+
+/* TITLEWRAP */
+.titlewrap {
+  margin-bottom: 4mm;
+}
+
+.kicker {
+  font-size: 7pt;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.5mm;
+}
+
+.title {
+  font-size: 18pt;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin: 0 0 1.5mm 0;
+}
+
+.subtitle {
+  font-size: 8.5pt;
+  color: var(--mute);
+  max-width: 200mm;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.bignum {
+  position: absolute;
+  right: 10mm;
+  top: 9mm;
+  font-size: 64pt;
+  font-weight: 900;
+  color: rgba(30,41,59,0.05);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* RULE */
+.rule {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 3mm 0;
+}
+
+.rule-full {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 3mm -10mm;
+}
+
+/* BODY */
+.body {
+  font-size: 8.5pt;
+  color: var(--ink2);
+  line-height: 1.55;
+}
+
+/* SEC-H */
+.sec-h {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  margin: 0 0 2mm 0;
+}
+
+/* LAB / HINT */
+.lab {
+  font-size: 6.5pt;
+  font-weight: 700;
+  color: var(--mute);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 1mm;
+  display: block;
+}
+
+.hint {
+  font-size: 7pt;
+  color: var(--mute);
+  font-style: italic;
+}
+
+/* T1 */
+.t1 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* PANEL */
+.panel {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 8pt;
+  color: var(--ink2);
+}
+
+.panel.tall {
+  min-height: 40mm;
+}
+
+/* FACTS */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(40mm, 1fr));
+  gap: 6px;
+  margin-bottom: 4mm;
+}
+
+.fact-k {
+  font-size: 6.5pt;
+  color: var(--mute);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 1px;
+}
+
+.fact-v {
+  font-size: 10pt;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* FIELD */
+.field {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  margin-bottom: 1.5mm;
+}
+
+.field-k {
+  font-size: 7pt;
+  font-weight: 600;
+  color: var(--mute);
+  min-width: 28mm;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.field-v {
+  font-size: 8pt;
+  color: var(--ink2);
+}
+
+/* DIVIDER HR */
+.divider {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 2.5mm 0;
+}
+
+/* PROBS */
+.probs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prob {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 8px;
+}
+
+.prob-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.prob-h .idx {
+  font-size: 7pt;
+  font-weight: 800;
+  color: var(--accent);
+  min-width: 16px;
+}
+
+.prob-h h3 {
+  font-size: 8pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.prob-d {
+  font-size: 7.5pt;
+  color: var(--ink2);
+  line-height: 1.4;
+}
+
+.prob-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 3px;
+  font-size: 7pt;
+  color: var(--ink2);
+}
+
+.prob-grid span {
+  font-weight: 600;
+  color: var(--mute);
+  display: block;
+  font-size: 6.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* BADGE */
+.badge {
+  display: inline-block;
+  font-size: 6.5pt;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border-radius: 99px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.b-pos   { background: var(--pos-bg);   color: var(--pos); }
+.b-warn  { background: var(--warn-bg);  color: var(--warn); }
+.b-alert { background: var(--alert-bg); color: var(--alert); }
+.b-accent{ background: var(--accent-soft); color: var(--accent); }
+.b-must  { background: #FFF0F0; color: #DC2626; }
+.b-should{ background: #FFF7E6; color: #D97706; }
+.b-could { background: #F0F9F0; color: #16A34A; }
+.b-wont  { background: var(--fill2); color: var(--slate); }
+
+/* LEGEND */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 3mm;
+  font-size: 7pt;
+  color: var(--ink2);
+}
+
+.legend .grp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 7pt;
+  font-weight: 600;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 4px;
+}
+
+/* MATRIX TABLE */
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.5pt;
+  color: var(--ink2);
+  margin-bottom: 3mm;
+}
+
+.matrix th {
+  background: var(--ink);
+  color: #fff;
+  font-size: 6.5pt;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 4px 7px;
+  text-align: left;
+  border-right: 1px solid rgba(255,255,255,0.1);
+}
+
+.matrix th:last-child {
+  border-right: none;
+}
+
+.matrix td {
+  padding: 4px 7px;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line2);
+  vertical-align: top;
+}
+
+.matrix td:last-child {
+  border-right: none;
+}
+
+.matrix tr:last-child td {
+  border-bottom: none;
+}
+
+.matrix tr:nth-child(even) td {
+  background: var(--fill);
+}
+
+.matrix.compact th,
+.matrix.compact td {
+  padding: 3px 6px;
+  font-size: 7pt;
+}
+
+.c-idx  { width: 14mm; font-weight: 700; color: var(--accent); }
+.c-sol  { width: 40mm; }
+.c-heu  { width: 30mm; }
+.c-imp  { width: 18mm; }
+.c-cpx  { width: 22mm; }
+
+.tfoot-note {
+  font-size: 7pt;
+  color: var(--mute);
+  font-style: italic;
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 2mm;
+}
+
+/* T3 — 3 COLS */
+.t3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  height: calc(100% - 34mm);
+}
+
+.t3 .col {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.col-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.col-h .cnum {
+  width: 18px;
+  height: 18px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 7pt;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.col-h h3 {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.col-note {
+  font-size: 6.5pt;
+  color: var(--mute);
+  font-style: italic;
+  line-height: 1.4;
+  margin-bottom: 2px;
+}
+
+/* GAPS */
+.gaps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gaps li {
+  font-size: 7.5pt;
+  color: var(--ink2);
+  line-height: 1.45;
+  padding: 4px 6px;
+  background: var(--paper);
+  border-left: 2.5px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+
+.gaps .gk {
+  font-weight: 700;
+  color: var(--ink);
+  display: block;
+  font-size: 7.5pt;
+}
+
+/* RISKS */
+.risks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.risk {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 5px 7px;
+}
+
+.risk-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.risk-h .rt {
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  flex: 1;
+}
+
+.risk p {
+  font-size: 7pt;
+  color: var(--ink2);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* QS */
+.qs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qs li {
+  font-size: 7.5pt;
+  color: var(--ink2);
+  line-height: 1.45;
+  padding: 4px 6px 4px 18px;
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.qs li::before {
+  content: '?';
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  font-weight: 800;
+  font-size: 7pt;
+  color: var(--accent);
+}
+
+/* FOOT */
+.foot {
+  position: absolute;
+  bottom: 5mm;
+  left: 10mm;
+  right: 10mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 6.5pt;
+  color: var(--mute);
+  border-top: 1px solid var(--line);
+  padding-top: 2.5mm;
+}
+
+.foot .fl { text-align: left; }
+.foot .fc { text-align: center; flex: 1; }
+.foot .fr { text-align: right; }
+
+/* MK (label pill) */
+.mk {
+  display: inline-block;
+  font-size: 6pt;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 3px;
+}
+
+/* CONF */
+.conf {
+  display: flex;
+  gap: 3px;
+}
+
+.conf .d {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line);
+  border: 1px solid var(--line2);
+}
+
+.conf .d.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* CHECKLIST */
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.checklist li {
+  font-size: 7.5pt;
+  color: var(--ink2);
+  line-height: 1.45;
+  padding: 4px 6px 4px 20px;
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.checklist li::before {
+  content: '✓';
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  font-weight: 800;
+  font-size: 7pt;
+  color: var(--pos);
+}
+
+.checklist .ck {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 7.5pt;
+  margin-bottom: 1px;
+}
+
+/* FSPECS */
+.fspecs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fspec {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 8px;
+}
+
+.fspec-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.fspec-id {
+  font-size: 6.5pt;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: monospace;
+}
+
+.fspec-d {
+  font-size: 7.5pt;
+  color: var(--ink2);
+  line-height: 1.4;
+}
+
+.fspec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-top: 3px;
+  font-size: 7pt;
+  color: var(--ink2);
+}
+
+/* FMAP */
+.fmap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fmap-item {
+  padding: 2px 0;
+  font-size: 7.5pt;
+  color: var(--ink2);
+  border-bottom: 1px solid var(--line);
+}
+
+/* NOTE-OUT */
+.note-out {
+  font-size: 7pt;
+  color: var(--mute);
+  font-style: italic;
+  background: var(--fill);
+  padding: 4px 8px;
+  border-radius: 4px;
+  border-left: 2px solid var(--line2);
+  margin: 2mm 0;
+}
+
+/* RATE */
+.rate {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line);
+  vertical-align: middle;
+}
+
+.rate.ok  { background: var(--pos); }
+.rate.mid { background: #F59E0B; }
+.rate.bad { background: #DC2626; }
+
+.rate-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 7pt;
+  color: var(--ink2);
+  margin-bottom: 3mm;
+}
+
+/* MOSCOW */
+.moscow {
+  display: flex;
+  gap: 6px;
+}
+
+.moscow-q {
+  flex: 1;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px;
+}
+
+.moscow-head {
+  font-size: 7pt;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.moscow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 7pt;
+  color: var(--ink2);
+}
+
+/* AUDIT MATRIX */
+.matrix.audit th,
+.matrix.audit td {
+  padding: 3px 5px;
+  font-size: 6.8pt;
+}
+
+/* ROW GROUP */
+.matrix tr.row-group td {
+  background: var(--accent-soft);
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 7pt;
+  letter-spacing: 0.05em;
+}
+
+/* EXEC-GRID */
+.exec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 4mm;
+}
+
+.exec-panel {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+
+.exec-panel.is-hyp {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+}
+
+.exec-panel .ep-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.exec-panel .ep-h h3 {
+  font-size: 8pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.exec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.exec-list li {
+  font-size: 7.5pt;
+  color: var(--ink2);
+  line-height: 1.4;
+  padding-left: 10px;
+  position: relative;
+}
+
+.exec-list li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* QGROUPS */
+.qgroups {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.q-group {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 5px 7px;
+}
+
+/* CRS-CARD */
+.crs-card {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 7px 9px;
+  margin-bottom: 4px;
+}
+
+.crs-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.crs-id {
+  font-size: 7pt;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: monospace;
+}
+
+.crs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  font-size: 7pt;
+  color: var(--ink2);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   10. EXTENSIONES FASE 3A — ARQUITECTURA
+══════════════════════════════════════════════════════════════ */
+
+/* KEYROW */
+.keyrow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 3mm;
+  flex-wrap: wrap;
+}
+
+.keyrow .k {
+  font-size: 7pt;
+  font-weight: 600;
+  color: var(--mute);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* SIMATRIX */
+.simatrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7pt;
+}
+
+.simatrix th {
+  background: var(--fill2);
+  color: var(--ink);
+  font-size: 6.5pt;
+  font-weight: 700;
+  padding: 3px 5px;
+  text-align: center;
+  border: 1px solid var(--line);
+}
+
+.simatrix td {
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  text-align: center;
+  font-size: 6.5pt;
+  color: var(--ink2);
+  min-width: 14mm;
+}
+
+.simatrix .rh {
+  background: var(--fill2);
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  padding-left: 6px;
+}
+
+.simatrix .diag {
+  background: var(--ink);
+  color: transparent;
+}
+
+.simatrix .s0 { background: #fff; color: var(--mute); }
+.simatrix .s1 { background: #E0F7FB; color: #0891b2; }
+.simatrix .s2 { background: #C7F0FA; color: #0369A1; }
+.simatrix .s3 { background: #A5D8F7; color: #1D4ED8; }
+.simatrix .s4 { background: #7CB9F5; color: #1E3A8A; font-weight: 700; }
+
+.sim-scale {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  font-size: 6pt;
+  color: var(--mute);
+}
+
+.sim-scale .sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+}
+
+.sim-scale .sw:nth-child(1) { background: #fff; }
+.sim-scale .sw:nth-child(2) { background: #E0F7FB; }
+.sim-scale .sw:nth-child(3) { background: #C7F0FA; }
+.sim-scale .sw:nth-child(4) { background: #A5D8F7; }
+.sim-scale .sw:nth-child(5) { background: #7CB9F5; }
+
+/* DENDRO */
+.dendro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clade {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 8px;
+}
+
+.clade-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.clade-h::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.clade-name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.clade-cut {
+  font-size: 6.5pt;
+  color: var(--mute);
+  font-style: italic;
+  margin-left: auto;
+}
+
+.leaf {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0 2px 14px;
+  font-size: 7pt;
+  color: var(--ink2);
+  border-bottom: 1px dotted var(--line);
+}
+
+.leaf:last-child {
+  border-bottom: none;
+}
+
+.leaf .lf {
+  font-size: 7pt;
+  color: var(--ink2);
+}
+
+.leaf .lf-id {
+  font-size: 6.5pt;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: monospace;
+  min-width: 12px;
+}
+
+/* METER */
+.meter {
+  height: 8px;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 2px;
+  flex: 1;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--pos);
+  border-radius: 99px;
+}
+
+.meter.is-warn > span { background: #F59E0B; }
+.meter.is-alert > span { background: #DC2626; }
+
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.meter-row .mv {
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  min-width: 28px;
+  text-align: right;
+}
+
+/* CATCARDS */
+.catcards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.catcard {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 7px 9px;
+}
+
+.catcard-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.catcard-h .cc-id {
+  font-size: 6.5pt;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: monospace;
+}
+
+.catcard-h h3 {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+  flex: 1;
+}
+
+.catcard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.catcard-grid > div:last-child {
+  grid-column: span 2;
+  font-size: 7pt;
+  color: var(--mute);
+  font-style: italic;
+}
+
+/* CHIPS */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.chip {
+  font-size: 6.5pt;
+  font-weight: 600;
+  color: var(--ink2);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 1.5px 7px;
+}
+
+/* SITEMAP */
+.sitemap {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.smap-home {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-bottom: 6px;
+  width: fit-content;
+}
+
+.smap-home .sh-n {
+  font-size: 6.5pt;
+  font-weight: 800;
+  color: rgba(255,255,255,0.5);
+  font-family: monospace;
+}
+
+.smap-home .sh-t {
+  font-size: 8pt;
+  font-weight: 700;
+  color: #fff;
+}
+
+.smap-cols {
+  display: flex;
+  gap: 6px;
+}
+
+.smap-l1 {
+  flex: 1;
+  border: 1px solid var(--accent-line);
+  border-radius: 4px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+
+.smap-l1 > .nd-h {
+  background: var(--accent);
+  color: #fff;
+  padding: 3px 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nd-h .nd-n {
+  font-size: 6.5pt;
+  font-weight: 800;
+  color: rgba(255,255,255,0.6);
+  font-family: monospace;
+}
+
+.nd-h .nd-t {
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: #fff;
+}
+
+.smap-l2 {
+  list-style: none;
+  margin: 0;
+  padding: 4px 6px;
+}
+
+.smap-l2 > li {
+  font-size: 7pt;
+  color: var(--ink2);
+  padding: 2px 0;
+  border-bottom: 1px dotted var(--line);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.smap-l2 > li:last-child {
+  border-bottom: none;
+}
+
+.smap-l2 .nd-n {
+  font-size: 6pt;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: monospace;
+}
+
+.smap-l3 {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 10px;
+}
+
+.smap-l3 li {
+  font-size: 6.5pt;
+  color: var(--mute);
+  padding: 1px 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.smap-l3 .nd-n {
+  font-size: 6pt;
+  font-weight: 700;
+  color: var(--mute);
+  font-family: monospace;
+}
+
+.smap-tag {
+  display: inline-block;
+  font-size: 5.5pt;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+}
+
+.smap-tag.is-new    { background: var(--pos-bg);   color: var(--pos); }
+.smap-tag.is-moved  { background: var(--warn-bg);  color: var(--warn); }
+.smap-tag.is-merged { background: var(--alert-bg); color: var(--alert); }
+
+/* TAXTREE */
+.taxtree {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.tax-node {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 8px;
+}
+
+.tax-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.tax-h .tx-n {
+  font-size: 6.5pt;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: monospace;
+}
+
+.tax-h h3 {
+  font-size: 8pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.tax-def {
+  font-size: 7pt;
+  color: var(--mute);
+  font-style: italic;
+  line-height: 1.4;
+  margin-bottom: 3px;
+}
+
+.tax-sub {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tax-sub li {
+  font-size: 7pt;
+  color: var(--ink2);
+  padding: 1px 0 1px 10px;
+  border-left: 2px solid var(--accent-line);
+  line-height: 1.35;
+}
+
+.tax-sub li .tx-syn {
+  font-size: 6.5pt;
+  color: var(--mute);
+  margin-left: 4px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   11. EXTENSIONES FASE 3B — INTERACCIÓN
+══════════════════════════════════════════════════════════════ */
+
+/* FLOW MAP */
+.flow-map {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4mm;
+}
+
+.flow-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.flow-lane-label {
+  font-size: 6.5pt;
+  font-weight: 700;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  background: var(--fill2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 3px 3px 0;
+  margin-bottom: 3px;
+}
+
+.flow-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  position: relative;
+  min-height: 32px;
+}
+
+/* FLOW NODE */
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 28mm;
+  max-width: 36mm;
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: var(--fill);
+  border: 1.5px solid var(--line);
+  font-size: 7pt;
+  text-align: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.flow-node.start {
+  background: var(--pos-bg);
+  border-color: var(--pos);
+  border-radius: 99px;
+  min-width: 20mm;
+}
+
+.flow-node.end {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  border-radius: 99px;
+  min-width: 20mm;
+}
+
+.flow-node.action {
+  background: var(--paper);
+  border-color: var(--accent-line);
+}
+
+.fn-k {
+  font-size: 5.5pt;
+  font-weight: 700;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  margin-bottom: 1px;
+}
+
+.flow-node.start .fn-k { color: var(--pos); }
+.flow-node.end  .fn-k { color: rgba(255,255,255,0.5); }
+
+.fn-t {
+  font-size: 7pt;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.flow-node.end .fn-t { color: #fff; }
+
+.fn-d {
+  font-size: 6pt;
+  color: var(--mute);
+  line-height: 1.3;
+  margin-top: 1px;
+}
+
+/* FLOW DECISION */
+.flow-decision {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 26mm;
+  max-width: 32mm;
+  padding: 5px 7px;
+  background: var(--warn-bg);
+  border: 1.5px solid var(--warn);
+  border-radius: 4px;
+  font-size: 7pt;
+  text-align: center;
+  flex-shrink: 0;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  min-height: 28mm;
+  position: relative;
+}
+
+.fd-in {
+  font-size: 5.5pt;
+  font-weight: 700;
+  color: var(--warn);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  margin-bottom: 1px;
+}
+
+.fd-k {
+  font-size: 5.5pt;
+  font-weight: 700;
+  color: var(--warn);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.fd-t {
+  font-size: 6.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+/* FLOW ARROW */
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 20px;
+  flex-shrink: 0;
+  position: relative;
+  color: var(--line2);
+}
+
+.flow-arrow::after {
+  content: '→';
+  font-size: 11pt;
+  color: var(--mute);
+  font-weight: 700;
+}
+
+.flow-arrow.branch-yes::before {
+  content: attr(data-label);
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 5.5pt;
+  font-weight: 700;
+  color: var(--pos);
+  white-space: nowrap;
+}
+
+.flow-arrow.branch-no::before {
+  content: attr(data-label);
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 5.5pt;
+  font-weight: 700;
+  color: #DC2626;
+  white-space: nowrap;
+}
+
+/* FLOW LEGEND */
+.flow-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 3mm;
+  font-size: 6.5pt;
+  color: var(--ink2);
+}
+
+.flow-legend .grp {
+  font-size: 6pt;
+  font-weight: 700;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-right: 3px;
+}
+
+.flow-legend .sw {
+  display: inline-block;
+  width: 20px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1.5px solid var(--line);
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
+.flow-legend .sw.start   { background: var(--pos-bg);   border-color: var(--pos);  border-radius: 99px; }
+.flow-legend .sw.action  { background: var(--paper);     border-color: var(--accent-line); }
+.flow-legend .sw.decision{ background: var(--warn-bg);   border-color: var(--warn); border-radius: 0; }
+
+/* FEATURE GRID */
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 2mm;
+}
+
+.feature-card {
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 9px;
+}
+
+.fc-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.fc-id {
+  font-size: 6.5pt;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: monospace;
+}
+
+.fc-h h3 {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+  flex: 1;
+}
+
+.fc-d {
+  font-size: 7.5pt;
+  color: var(--ink2);
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+
+.feature-trigger {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 7.5pt;
+  color: var(--ink2);
+  margin-bottom: 4px;
+}
+
+.feature-trigger p { margin: 0; }
+
+.feature-grid-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-top: 3px;
+  font-size: 7pt;
+  color: var(--ink2);
+}
+
+.feature-grid-meta p { margin: 0; }
+
+.feature-kpi {
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* HAPPY PATH */
+.hp-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 4mm;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 8px;
+}
+
+.hp-meta p {
+  font-size: 7.5pt;
+  color: var(--ink2);
+  margin: 0;
+}
+
+.happy-path {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin-bottom: 4mm;
+  overflow: hidden;
+}
+
+.happy-step {
+  flex: 1;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hs-num {
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 8pt;
+  font-weight: 800;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.hs-card {
+  font-size: 6pt;
+  font-weight: 700;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hs-action {
+  font-size: 8pt;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.hs-state {
+  font-size: 7pt;
+  color: var(--mute);
+  line-height: 1.35;
+}
+
+.hs-result {
+  font-size: 7pt;
+  color: var(--ink2);
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.hs-result .mk {
+  font-size: 6pt;
+  color: var(--pos);
+}
+
+.happy-connector {
+  width: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mute);
+  font-size: 11pt;
+  flex-shrink: 0;
+}
+
+.happy-connector::after {
+  content: '→';
+  font-weight: 700;
+}
+
+/* HP OUTCOME */
+.hp-outcome {
+  display: flex;
+  gap: 8px;
+}
+
+.hp-outcome .ob {
+  flex: 1;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 7.5pt;
+  color: var(--ink2);
+}
+
+.hp-outcome .ob .mk {
+  display: block;
+  font-size: 6pt;
+  color: var(--pos);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 2px;
+}
+
+.hp-outcome .ob p {
+  margin: 0;
+  font-size: 7.5pt;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PANTALLA: espaciado entre páginas en vista web
+══════════════════════════════════════════════════════════════ */
+@media screen {
+  .cover, .section-divider, .dr-scope {
+    margin-bottom: 8mm;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.12);
+  }
+
+  body {
+    background: #D0CEC8;
+    padding: 16mm;
+  }
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">Imprimir / PDF</button>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PARTE A: ARQUITECTURA DE LA INFORMACIÓN
+     ═══════════════════════════════════════════════════════════════ -->
+
+<!-- PÁGINA 1: PORTADA-A -->
+<div class="cover page-break">
+  <div class="cover-noise"></div>
+  <div class="cover-grid"></div>
+  <div class="cover-accent-line"></div>
+  <div class="cover-big-num">S3A</div>
+  <div class="cover-inner">
+    <div class="cover-label">Fase 03 · Structure — Arquitectura de la Información · {{YEAR}}</div>
+    <div class="cover-title">
+      {{DOCTITLE_IA_LINE_1}}<br>
+      <span>{{DOCTITLE_IA_LINE_2}}</span>
+    </div>
+    <div class="cover-subtitle">{{SUBTITLE_IA}}</div>
+    <div class="cover-chips">
+      <span class="cover-chip">{{SOLUTIONTYPE}}</span>
+      <span class="cover-chip">MVP</span>
+      <span class="cover-chip">{{MVPDEADLINE}}</span>
+      <span class="cover-chip">Card Sorting</span>
+      <span class="cover-chip">Sitemap</span>
+      <span class="cover-chip">Etiquetado</span>
+    </div>
+  </div>
+  <div class="cover-footer">
+    <div class="cover-footer-left">
+      {{AGENCY}} · Cliente: {{CLIENT}}<br>
+      Proyecto: {{PROJECTNAME}} · {{TEAM}} · {{DATE}} · {{VERSION}}
+    </div>
+    <ul class="cover-section-list">
+      <li class="cover-section-item">01-A · Resumen ejecutivo</li>
+      <li class="cover-section-item">02-A · Inventario</li>
+      <li class="cover-section-item">03-A · Auditoría</li>
+      <li class="cover-section-item">04-A · Card Sorting Abierto</li>
+      <li class="cover-section-item">05-A · Card Sorting Cerrado</li>
+      <li class="cover-section-item">06-A · Glosario</li>
+      <li class="cover-section-item">07-A · Sitemap V1</li>
+      <li class="cover-section-item">08-A · Nomenclatura</li>
+      <li class="cover-section-item">09-A · Taxonomía</li>
+      <li class="cover-section-item">10-A · Metadata</li>
+      <li class="cover-section-item">11-A · Validación</li>
+      <li class="cover-section-item">12-A · Sitemap V2</li>
+      <li class="cover-section-item">13-A · Riesgos</li>
+      <li class="cover-section-item">14-A · Cierre</li>
+    </ul>
+  </div>
+</div>
+
+<!-- PÁGINA 2: DIVISOR PARTE-A -->
+<div class="section-divider page-break">
+  <div class="divider-accent-bar">
+    <div class="divider-num">3A</div>
+  </div>
+  <div class="divider-inner">
+    <div class="divider-content">
+      <div class="divider-label">Fase 03 · Structure</div>
+      <div class="divider-title">Arquitectura de la<br><span>Información</span></div>
+      <div class="divider-desc">Inventario, card sorting, sitemap, etiquetado y validación arquitectónica.</div>
+    </div>
+    <div class="divider-footer">
+      <span>{{PROJECTNAME}} · {{DATE}} | Fase 02 (Scope) → Fase 03A (Arquitectura)</span>
+    </div>
+  </div>
+</div>
+
+<!-- PÁGINA 3: SECCIÓN 01-A · RESUMEN EJECUTIVO -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Sector</span><span class="meta-v">{{SECTOR}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">01-A · De Scope a Estructura</div>
+    <h1 class="title">Resumen ejecutivo</h1>
+    <p class="subtitle">Punto de partida heredado de la Fase 2: qué contenidos y requisitos entran en juego, qué arquitectura vamos a definir y qué debe quedar validado.</p>
+  </div>
+  <div class="bignum">01</div>
+  <div class="exec-grid">
+    <div class="exec-panel">
+      <div class="ep-h">
+        <h3>Heredado del Scope (Fase 2)</h3>
+        <span class="badge b-accent">Hecho</span>
+      </div>
+      <ul class="exec-list">
+        <li>{{SCOPE_INPUT_01}}</li>
+        <li>{{SCOPE_INPUT_02}}</li>
+        <li>{{SCOPE_INPUT_03}}</li>
+      </ul>
+    </div>
+    <div class="exec-panel">
+      <div class="ep-h">
+        <h3>Objetivos de la arquitectura</h3>
+        <span class="badge b-accent">Hecho</span>
+      </div>
+      <ul class="exec-list">
+        <li>{{ARCH_GOAL_01}}</li>
+        <li>{{ARCH_GOAL_02}}</li>
+        <li>{{ARCH_GOAL_03}}</li>
+      </ul>
+    </div>
+    <div class="exec-panel">
+      <div class="ep-h">
+        <h3>Decisiones que cierra esta fase</h3>
+        <span class="badge b-warn">Alcance F3</span>
+      </div>
+      <ul class="exec-list">
+        <li>{{ARCH_DECISION_01}}</li>
+        <li>{{ARCH_DECISION_02}}</li>
+        <li>{{ARCH_DECISION_03}}</li>
+      </ul>
+    </div>
+    <div class="exec-panel is-hyp">
+      <div class="ep-h">
+        <h3>Hipótesis de estructura a validar</h3>
+        <span class="badge b-warn">Hipótesis</span>
+      </div>
+      <ul class="exec-list">
+        <li>{{ARCH_HYPOTHESIS_01}}</li>
+        <li>{{ARCH_HYPOTHESIS_02}}</li>
+        <li>{{ARCH_HYPOTHESIS_03}}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Basado en el informe de Fase 2 (Scope) · pendiente de validación</span>
+    <span class="fr">Resumen ejecutivo · 1 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 4: SECCIÓN 02-A · INVENTARIO DE CONTENIDO -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Sector</span><span class="meta-v">{{SECTOR}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">02-A · Qué contenido existe y dónde</div>
+    <h1 class="title">Inventario de contenido</h1>
+  </div>
+  <div class="bignum">02</div>
+  <div class="legend">
+    <span class="grp">Estado</span>
+    <span class="badge b-pos">Publicado</span>
+    <span class="badge b-warn">Borrador</span>
+    <span class="badge b-alert">Obsoleto</span>
+    <span class="badge b-alert">Duplicado</span>
+    <span class="badge b-alert">Vacío</span>
+  </div>
+  <!-- BLOQUE REPETIBLE: tabla de inventario — duplicar filas según contenido -->
+  <table class="matrix compact">
+    <thead>
+      <tr>
+        <th class="c-idx">ID</th>
+        <th>URL / Ubicación</th>
+        <th>Nombre</th>
+        <th>Contenido</th>
+        <th>Tipo</th>
+        <th>Estado</th>
+        <th>Responsable</th>
+        <th>Observaciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Fila 1: Estado Publicado -->
+      <tr>
+        <td class="c-idx">{{INV_ID}}</td>
+        <td>{{INV_URL}}</td>
+        <td>{{INV_NAME}}</td>
+        <td>{{INV_CONTENT}}</td>
+        <td>{{INV_TYPE}}</td>
+        <td><span class="badge b-pos">{{INV_STATUS}}</span></td>
+        <td>{{INV_OWNER}}</td>
+        <td>{{INV_NOTES}}</td>
+      </tr>
+      <!-- Fila 2: Estado Borrador -->
+      <tr>
+        <td class="c-idx">{{INV_ID}}</td>
+        <td>{{INV_URL}}</td>
+        <td>{{INV_NAME}}</td>
+        <td>{{INV_CONTENT}}</td>
+        <td>{{INV_TYPE}}</td>
+        <td><span class="badge b-warn">{{INV_STATUS}}</span></td>
+        <td>{{INV_OWNER}}</td>
+        <td>{{INV_NOTES}}</td>
+      </tr>
+      <!-- Fila 3: Estado Obsoleto/Duplicado/Vacío -->
+      <tr>
+        <td class="c-idx">{{INV_ID}}</td>
+        <td>{{INV_URL}}</td>
+        <td>{{INV_NAME}}</td>
+        <td>{{INV_CONTENT}}</td>
+        <td>{{INV_TYPE}}</td>
+        <td><span class="badge b-alert">{{INV_STATUS}}</span></td>
+        <td>{{INV_OWNER}}</td>
+        <td>{{INV_NOTES}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="tfoot-note">{{INV_FINDINGS}}</div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Marcados en b-alert: duplicados, vacíos y obsoletos</span>
+    <span class="fr">Inventario de contenido · 2 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 5: SECCIÓN 03-A · AUDITORÍA DE CONTENIDO -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Sector</span><span class="meta-v">{{SECTOR}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">03-A · Calidad y acción editorial por contenido</div>
+    <h1 class="title">Auditoría de contenido</h1>
+  </div>
+  <div class="bignum">03</div>
+  <div class="rate-legend">
+    <span class="rate ok"></span> Adecuado &nbsp;
+    <span class="rate mid"></span> Mejorable &nbsp;
+    <span class="rate bad"></span> Deficiente
+  </div>
+  <div class="legend" style="margin-bottom:2mm;">
+    <span class="grp">Prioridad</span>
+    <span class="badge b-must">Must</span>
+    <span class="badge b-should">Should</span>
+    <span class="badge b-could">Could</span>
+    <span class="badge b-wont">Won't</span>
+    &nbsp;&nbsp;
+    <span class="grp">Acción</span>
+    <span class="badge b-pos">Conservar</span>
+    <span class="badge b-warn">Actualizar</span>
+    <span class="badge b-alert">Fusionar</span>
+    <span class="badge b-wont">Eliminar</span>
+  </div>
+  <!-- BLOQUE REPETIBLE: tabla de auditoría — duplicar filas según auditoría -->
+  <table class="matrix audit compact">
+    <thead>
+      <tr>
+        <th class="c-idx">ID</th>
+        <th>Contenido</th>
+        <th>Claridad</th>
+        <th>Relevancia</th>
+        <th>Completitud</th>
+        <th>Actualización</th>
+        <th>Prioridad</th>
+        <th>Acción</th>
+        <th>Justificación</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Fila 1 -->
+      <tr>
+        <td class="c-idx">{{AUD_ID}}</td>
+        <td>{{AUD_CONTENT}}</td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="badge b-must">{{AUD_PRIORITY}}</span></td>
+        <td><span class="badge b-pos">{{AUD_ACTION}}</span></td>
+        <td>{{AUD_JUSTIFICATION}}</td>
+      </tr>
+      <!-- Fila 2 -->
+      <tr>
+        <td class="c-idx">{{AUD_ID}}</td>
+        <td>{{AUD_CONTENT}}</td>
+        <td><span class="rate mid"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate mid"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="badge b-should">{{AUD_PRIORITY}}</span></td>
+        <td><span class="badge b-warn">{{AUD_ACTION}}</span></td>
+        <td>{{AUD_JUSTIFICATION}}</td>
+      </tr>
+      <!-- Fila 3 -->
+      <tr>
+        <td class="c-idx">{{AUD_ID}}</td>
+        <td>{{AUD_CONTENT}}</td>
+        <td><span class="rate bad"></span></td>
+        <td><span class="rate mid"></span></td>
+        <td><span class="rate bad"></span></td>
+        <td><span class="rate bad"></span></td>
+        <td><span class="badge b-could">{{AUD_PRIORITY}}</span></td>
+        <td><span class="badge b-alert">{{AUD_ACTION}}</span></td>
+        <td>{{AUD_JUSTIFICATION}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Auditoría de contenido · Criterios cualitativos UX</span>
+    <span class="fr">Auditoría de contenido · 3 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 6: SECCIÓN 04-A · CARD SORTING ABIERTO -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura · Método: {{CS_OPEN_METHOD}}</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Participantes</span><span class="meta-v">{{CS_OPEN_PARTICIPANTS}}</span>
+      <span class="meta-k">Tarjetas</span><span class="meta-v">{{CS_OPEN_CARDS}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">04-A · Cómo agrupan los usuarios el contenido</div>
+    <h1 class="title">Card sorting abierto</h1>
+  </div>
+  <div class="bignum">04</div>
+  <div class="t1" style="gap:12px; align-items:start;">
+    <!-- Izquierda: matriz de similitud -->
+    <div>
+      <span class="lab">Matriz de co-ocurrencia (%)</span>
+      <table class="simatrix">
+        <thead>
+          <tr>
+            <th></th>
+            <th>{{CARD_A}}</th>
+            <th>{{CARD_B}}</th>
+            <th>{{CARD_C}}</th>
+            <th>{{CARD_D}}</th>
+            <th>{{CARD_E}}</th>
+            <th>{{CARD_F}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rh">{{CARD_A}}</td>
+            <td class="diag">—</td>
+            <td class="s3">{{SIM}}%</td>
+            <td class="s2">{{SIM}}%</td>
+            <td class="s1">{{SIM}}%</td>
+            <td class="s0">{{SIM}}%</td>
+            <td class="s1">{{SIM}}%</td>
+          </tr>
+          <tr>
+            <td class="rh">{{CARD_B}}</td>
+            <td class="s3">{{SIM}}%</td>
+            <td class="diag">—</td>
+            <td class="s4">{{SIM}}%</td>
+            <td class="s2">{{SIM}}%</td>
+            <td class="s1">{{SIM}}%</td>
+            <td class="s0">{{SIM}}%</td>
+          </tr>
+          <tr>
+            <td class="rh">{{CARD_C}}</td>
+            <td class="s2">{{SIM}}%</td>
+            <td class="s4">{{SIM}}%</td>
+            <td class="diag">—</td>
+            <td class="s3">{{SIM}}%</td>
+            <td class="s2">{{SIM}}%</td>
+            <td class="s1">{{SIM}}%</td>
+          </tr>
+          <tr>
+            <td class="rh">{{CARD_D}}</td>
+            <td class="s1">{{SIM}}%</td>
+            <td class="s2">{{SIM}}%</td>
+            <td class="s3">{{SIM}}%</td>
+            <td class="diag">—</td>
+            <td class="s4">{{SIM}}%</td>
+            <td class="s2">{{SIM}}%</td>
+          </tr>
+          <tr>
+            <td class="rh">{{CARD_E}}</td>
+            <td class="s0">{{SIM}}%</td>
+            <td class="s1">{{SIM}}%</td>
+            <td class="s2">{{SIM}}%</td>
+            <td class="s4">{{SIM}}%</td>
+            <td class="diag">—</td>
+            <td class="s3">{{SIM}}%</td>
+          </tr>
+          <tr>
+            <td class="rh">{{CARD_F}}</td>
+            <td class="s1">{{SIM}}%</td>
+            <td class="s0">{{SIM}}%</td>
+            <td class="s1">{{SIM}}%</td>
+            <td class="s2">{{SIM}}%</td>
+            <td class="s3">{{SIM}}%</td>
+            <td class="diag">—</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="sim-scale">
+        <div class="sw"></div><span>0%</span>
+        <div class="sw"></div><span>25%</span>
+        <div class="sw"></div><span>50%</span>
+        <div class="sw"></div><span>75%</span>
+        <div class="sw"></div><span>100%</span>
+      </div>
+    </div>
+    <!-- Derecha: dendrograma -->
+    <div>
+      <span class="lab">Clústers emergentes (dendrograma simplificado)</span>
+      <!-- BLOQUE REPETIBLE CLUSTER — duplicar para cada clúster detectado -->
+      <div class="dendro">
+        <div class="clade">
+          <div class="clade-h">
+            <span class="clade-name">{{CLUSTER_NAME}}</span>
+            <span class="clade-cut">Corte: {{CLUSTER_CUT}}</span>
+          </div>
+          <div class="leaf">
+            <span class="lf-id">{{LEAF_ID}}</span>
+            <span class="lf">{{LEAF_NAME}}</span>
+          </div>
+          <div class="leaf">
+            <span class="lf-id">{{LEAF_ID}}</span>
+            <span class="lf">{{LEAF_NAME}}</span>
+          </div>
+          <div class="leaf">
+            <span class="lf-id">{{LEAF_ID}}</span>
+            <span class="lf">{{LEAF_NAME}}</span>
+          </div>
+        </div>
+        <div class="clade">
+          <div class="clade-h">
+            <span class="clade-name">{{CLUSTER_NAME}}</span>
+            <span class="clade-cut">Corte: {{CLUSTER_CUT}}</span>
+          </div>
+          <div class="leaf">
+            <span class="lf-id">{{LEAF_ID}}</span>
+            <span class="lf">{{LEAF_NAME}}</span>
+          </div>
+          <div class="leaf">
+            <span class="lf-id">{{LEAF_ID}}</span>
+            <span class="lf">{{LEAF_NAME}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <hr class="rule">
+  <div class="t1" style="gap:12px;">
+    <div>
+      <span class="lab">Patrones observados</span>
+      <ul class="gaps">
+        <li><span class="gk">{{PATTERN_TITLE}}</span>{{PATTERN_DESC}}</li>
+      </ul>
+    </div>
+    <div>
+      <span class="lab">Hipótesis de grupos</span>
+      <ul class="gaps">
+        <li><span class="gk">{{GROUP_HYP_TITLE}}</span>{{GROUP_HYP_DESC}}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Datos de co-ocurrencia basados en n={{CS_OPEN_PARTICIPANTS}} participantes</span>
+    <span class="fr">Card sorting abierto · 4 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 7: SECCIÓN 05-A · CARD SORTING CERRADO -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura · Método: {{CS_CLOSED_METHOD}}</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Categorías</span><span class="meta-v">{{CS_CLOSED_CATCOUNT}}</span>
+      <span class="meta-k">Acierto medio</span><span class="meta-v">{{CS_CLOSED_AVG}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">05-A · Validación de categorías propuestas</div>
+    <h1 class="title">Card sorting cerrado</h1>
+  </div>
+  <div class="bignum">05</div>
+  <!-- BLOQUE REPETIBLE CATCARD — duplicar para cada categoría -->
+  <div class="catcards">
+    <div class="catcard">
+      <div class="catcard-h">
+        <span class="cc-id">{{CAT_ID}}</span>
+        <h3>{{CAT_NAME}}</h3>
+        <span class="badge b-pos">{{CAT_HIT}}% acierto</span>
+      </div>
+      <div class="catcard-grid">
+        <div>
+          <span class="lab">Tarjetas asignadas</span>
+          <div class="chips">
+            <span class="chip">{{CAT_CARD}}</span>
+            <span class="chip">{{CAT_CARD}}</span>
+            <span class="chip">{{CAT_CARD}}</span>
+          </div>
+        </div>
+        <div>
+          <span class="lab">% acierto</span>
+          <div class="meter-row">
+            <span class="mv">{{CAT_HIT}}%</span>
+            <div class="meter"><span style="width:{{CAT_HIT}}%"></span></div>
+          </div>
+        </div>
+        <div>Riesgo de confusión: {{CAT_RISK}}</div>
+      </div>
+    </div>
+    <div class="catcard">
+      <div class="catcard-h">
+        <span class="cc-id">{{CAT_ID}}</span>
+        <h3>{{CAT_NAME}}</h3>
+        <span class="badge b-warn">{{CAT_HIT}}% acierto</span>
+      </div>
+      <div class="catcard-grid">
+        <div>
+          <span class="lab">Tarjetas asignadas</span>
+          <div class="chips">
+            <span class="chip">{{CAT_CARD}}</span>
+            <span class="chip">{{CAT_CARD}}</span>
+            <span class="chip">{{CAT_CARD}}</span>
+          </div>
+        </div>
+        <div>
+          <span class="lab">% acierto</span>
+          <div class="meter-row">
+            <span class="mv">{{CAT_HIT}}%</span>
+            <div class="meter is-warn"><span style="width:{{CAT_HIT}}%"></span></div>
+          </div>
+        </div>
+        <div>Riesgo de confusión: {{CAT_RISK}}</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Categorías propuestas validadas contra n={{CS_OPEN_PARTICIPANTS}} participantes</span>
+    <span class="fr">Card sorting cerrado · 5 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 8: SECCIÓN 06-A · GLOSARIO DE TÉRMINOS -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">06-A · Lenguaje del usuario vs. lenguaje interno</div>
+    <h1 class="title">Glosario de términos del usuario</h1>
+  </div>
+  <div class="bignum">06</div>
+  <div class="legend">
+    <span class="grp">Brecha</span>
+    <span class="badge b-alert">Alta</span>
+    <span class="badge b-warn">Media</span>
+    <span class="badge b-pos">Baja</span>
+  </div>
+  <!-- BLOQUE REPETIBLE: tabla de glosario — duplicar filas según términos -->
+  <table class="matrix compact">
+    <thead>
+      <tr>
+        <th>Término de usuario</th>
+        <th>Frecuencia</th>
+        <th>Fuente</th>
+        <th>Término interno</th>
+        <th>Brecha</th>
+        <th>Recomendación</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{TERM_USER}}</td>
+        <td>{{TERM_FREQ}}</td>
+        <td>{{TERM_SOURCE}}</td>
+        <td>{{TERM_INTERNAL}}</td>
+        <td><span class="badge b-alert">{{TERM_GAP}}</span></td>
+        <td>{{TERM_RECO}}</td>
+      </tr>
+      <tr>
+        <td>{{TERM_USER}}</td>
+        <td>{{TERM_FREQ}}</td>
+        <td>{{TERM_SOURCE}}</td>
+        <td>{{TERM_INTERNAL}}</td>
+        <td><span class="badge b-warn">{{TERM_GAP}}</span></td>
+        <td>{{TERM_RECO}}</td>
+      </tr>
+      <tr>
+        <td>{{TERM_USER}}</td>
+        <td>{{TERM_FREQ}}</td>
+        <td>{{TERM_SOURCE}}</td>
+        <td>{{TERM_INTERNAL}}</td>
+        <td><span class="badge b-warn">{{TERM_GAP}}</span></td>
+        <td>{{TERM_RECO}}</td>
+      </tr>
+      <tr>
+        <td>{{TERM_USER}}</td>
+        <td>{{TERM_FREQ}}</td>
+        <td>{{TERM_SOURCE}}</td>
+        <td>{{TERM_INTERNAL}}</td>
+        <td><span class="badge b-pos">{{TERM_GAP}}</span></td>
+        <td>{{TERM_RECO}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Basado en entrevistas, búsquedas internas y analítica</span>
+    <span class="fr">Glosario de términos · 6 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 9: SECCIÓN 07-A · SITEMAP V1 -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">07-A · Estructura de navegación inicial</div>
+    <h1 class="title">Sitemap V1</h1>
+  </div>
+  <div class="bignum">07</div>
+  <div class="t1" style="gap:12px; align-items:start;">
+    <!-- Izquierda: sitemap visual -->
+    <!-- BLOQUE REPETIBLE SMAP-L1 — duplicar columnas L1 según secciones del sitio -->
+    <div class="sitemap">
+      <div class="smap-home">
+        <span class="sh-n">0.0</span>
+        <span class="sh-t">{{HOME_NAME}}</span>
+      </div>
+      <div class="smap-cols">
+        <div class="smap-l1">
+          <div class="nd-h">
+            <span class="nd-n">{{L1_NUM}}</span>
+            <span class="nd-t">{{L1_NAME}}</span>
+          </div>
+          <ul class="smap-l2">
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span>
+              <ul class="smap-l3">
+                <li><span class="nd-n">{{L3_NUM}}</span><span class="nd-t">{{L3_NAME}}</span></li>
+              </ul>
+            </li>
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+          </ul>
+        </div>
+        <div class="smap-l1">
+          <div class="nd-h">
+            <span class="nd-n">{{L1_NUM}}</span>
+            <span class="nd-t">{{L1_NAME}}</span>
+          </div>
+          <ul class="smap-l2">
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span>
+              <ul class="smap-l3">
+                <li><span class="nd-n">{{L3_NUM}}</span><span class="nd-t">{{L3_NAME}}</span></li>
+                <li><span class="nd-n">{{L3_NUM}}</span><span class="nd-t">{{L3_NAME}}</span></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="smap-l1">
+          <div class="nd-h">
+            <span class="nd-n">{{L1_NUM}}</span>
+            <span class="nd-t">{{L1_NAME}}</span>
+          </div>
+          <ul class="smap-l2">
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+          </ul>
+        </div>
+        <div class="smap-l1">
+          <div class="nd-h">
+            <span class="nd-n">{{L1_NUM}}</span>
+            <span class="nd-t">{{L1_NAME}}</span>
+          </div>
+          <ul class="smap-l2">
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- Derecha: lógica organizacional -->
+    <div class="panel tall">
+      <span class="lab">Lógica organizacional</span>
+      <div class="field">
+        <span class="field-k">Esquema</span>
+        <span class="field-v">{{SITEMAP_SCHEME}}</span>
+      </div>
+      <div class="field">
+        <span class="field-k">Lógica primaria</span>
+        <span class="field-v">{{SITEMAP_PRIMARY_LOGIC}}</span>
+      </div>
+      <div class="field">
+        <span class="field-k">Lógica secundaria</span>
+        <span class="field-v">{{SITEMAP_SECONDARY_LOGIC}}</span>
+      </div>
+      <div class="field">
+        <span class="field-k">Profundidad</span>
+        <span class="field-v">{{SITEMAP_DEPTH_LOGIC}}</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Versión inicial — pendiente de validación con tree testing</span>
+    <span class="fr">Sitemap V1 · 7 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 10: SECCIÓN 08-A · NOMENCLATURA -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">08-A · Términos oficiales del sistema</div>
+    <h1 class="title">Sistema de etiquetado · Nomenclatura</h1>
+  </div>
+  <div class="bignum">08</div>
+  <!-- BLOQUE REPETIBLE: tabla de nomenclatura — duplicar filas según etiquetas -->
+  <table class="matrix compact">
+    <thead>
+      <tr>
+        <th class="c-idx">ID</th>
+        <th>Nombre elegido</th>
+        <th>Alternativas descartadas</th>
+        <th>Justificación</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="c-idx">{{LBL_ID}}</td>
+        <td>{{LBL_NAME}}</td>
+        <td>{{LBL_ALTERNATIVES}}</td>
+        <td>{{LBL_RATIONALE}}</td>
+      </tr>
+      <tr>
+        <td class="c-idx">{{LBL_ID}}</td>
+        <td>{{LBL_NAME}}</td>
+        <td>{{LBL_ALTERNATIVES}}</td>
+        <td>{{LBL_RATIONALE}}</td>
+      </tr>
+      <tr>
+        <td class="c-idx">{{LBL_ID}}</td>
+        <td>{{LBL_NAME}}</td>
+        <td>{{LBL_ALTERNATIVES}}</td>
+        <td>{{LBL_RATIONALE}}</td>
+      </tr>
+      <tr>
+        <td class="c-idx">{{LBL_ID}}</td>
+        <td>{{LBL_NAME}}</td>
+        <td>{{LBL_ALTERNATIVES}}</td>
+        <td>{{LBL_RATIONALE}}</td>
+      </tr>
+      <tr>
+        <td class="c-idx">{{LBL_ID}}</td>
+        <td>{{LBL_NAME}}</td>
+        <td>{{LBL_ALTERNATIVES}}</td>
+        <td>{{LBL_RATIONALE}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Nomenclatura definitiva validada con usuarios</span>
+    <span class="fr">Nomenclatura · 8 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 11: SECCIÓN 09-A · TAXONOMÍA -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">09-A · Vocabulario controlado del producto</div>
+    <h1 class="title">Sistema de etiquetado · Taxonomía</h1>
+  </div>
+  <div class="bignum">09</div>
+  <!-- BLOQUE REPETIBLE TAX-NODE — duplicar por categoría taxonómica (3 por col = 6 total) -->
+  <div class="taxtree">
+    <div class="tax-node">
+      <div class="tax-h"><span class="tx-n">{{TAX_ID}}</span><h3>{{TAX_CATEGORY}}</h3></div>
+      <div class="tax-def">{{TAX_DEFINITION}}</div>
+      <ul class="tax-sub">
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+      </ul>
+    </div>
+    <div class="tax-node">
+      <div class="tax-h"><span class="tx-n">{{TAX_ID}}</span><h3>{{TAX_CATEGORY}}</h3></div>
+      <div class="tax-def">{{TAX_DEFINITION}}</div>
+      <ul class="tax-sub">
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+      </ul>
+    </div>
+    <div class="tax-node">
+      <div class="tax-h"><span class="tx-n">{{TAX_ID}}</span><h3>{{TAX_CATEGORY}}</h3></div>
+      <div class="tax-def">{{TAX_DEFINITION}}</div>
+      <ul class="tax-sub">
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+      </ul>
+    </div>
+    <div class="tax-node">
+      <div class="tax-h"><span class="tx-n">{{TAX_ID}}</span><h3>{{TAX_CATEGORY}}</h3></div>
+      <div class="tax-def">{{TAX_DEFINITION}}</div>
+      <ul class="tax-sub">
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+      </ul>
+    </div>
+    <div class="tax-node">
+      <div class="tax-h"><span class="tx-n">{{TAX_ID}}</span><h3>{{TAX_CATEGORY}}</h3></div>
+      <div class="tax-def">{{TAX_DEFINITION}}</div>
+      <ul class="tax-sub">
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+      </ul>
+    </div>
+    <div class="tax-node">
+      <div class="tax-h"><span class="tx-n">{{TAX_ID}}</span><h3>{{TAX_CATEGORY}}</h3></div>
+      <div class="tax-def">{{TAX_DEFINITION}}</div>
+      <ul class="tax-sub">
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+        <li>{{TAX_SUBCATEGORY}} <span class="tx-syn"><span class="mk">Sin.</span>{{TAX_SYNONYMS}}</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Vocabulario controlado · base para el etiquetado y búsqueda</span>
+    <span class="fr">Taxonomía · 9 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 12: SECCIÓN 10-A · METADATA -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">10-A · Campos de descripción de contenidos</div>
+    <h1 class="title">Sistema de etiquetado · Metadata</h1>
+  </div>
+  <div class="bignum">10</div>
+  <div class="legend">
+    <span class="grp">Obligatorio</span>
+    <span class="badge b-accent">Sí (obligatorio)</span>
+    <span class="badge b-wont">No (opcional)</span>
+  </div>
+  <!-- BLOQUE REPETIBLE: tabla de metadata — duplicar filas según campos -->
+  <table class="matrix compact">
+    <thead>
+      <tr>
+        <th>Campo</th>
+        <th>Tipo</th>
+        <th>Obligatorio</th>
+        <th>Valores válidos</th>
+        <th>Ejemplo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{META_FIELD}}</td>
+        <td>{{META_TYPE}}</td>
+        <td><span class="badge b-accent">{{META_REQUIRED}}</span></td>
+        <td>{{META_VALUES}}</td>
+        <td>{{META_EXAMPLE}}</td>
+      </tr>
+      <tr>
+        <td>{{META_FIELD}}</td>
+        <td>{{META_TYPE}}</td>
+        <td><span class="badge b-accent">{{META_REQUIRED}}</span></td>
+        <td>{{META_VALUES}}</td>
+        <td>{{META_EXAMPLE}}</td>
+      </tr>
+      <tr>
+        <td>{{META_FIELD}}</td>
+        <td>{{META_TYPE}}</td>
+        <td><span class="badge b-wont">{{META_REQUIRED}}</span></td>
+        <td>{{META_VALUES}}</td>
+        <td>{{META_EXAMPLE}}</td>
+      </tr>
+      <tr>
+        <td>{{META_FIELD}}</td>
+        <td>{{META_TYPE}}</td>
+        <td><span class="badge b-wont">{{META_REQUIRED}}</span></td>
+        <td>{{META_VALUES}}</td>
+        <td>{{META_EXAMPLE}}</td>
+      </tr>
+      <tr>
+        <td>{{META_FIELD}}</td>
+        <td>{{META_TYPE}}</td>
+        <td><span class="badge b-accent">{{META_REQUIRED}}</span></td>
+        <td>{{META_VALUES}}</td>
+        <td>{{META_EXAMPLE}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Campos de metadata para gestión y búsqueda de contenidos</span>
+    <span class="fr">Metadata · 10 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 13: SECCIÓN 11-A · VALIDACIÓN ARQUITECTÓNICA -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">11-A · Tree Testing + First Click</div>
+    <h1 class="title">Validación arquitectónica</h1>
+  </div>
+  <div class="bignum">11</div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+    <!-- Tree Testing -->
+    <div>
+      <h2 class="sec-h">Tree Testing</h2>
+      <p class="note-out">Prueba de navegación por estructura árbol, sin interfaz visual. Mide si los usuarios encuentran las secciones correctas.</p>
+      <!-- BLOQUE REPETIBLE PROB TREE TESTING -->
+      <div class="probs">
+        <div class="prob">
+          <div class="prob-h"><span class="idx">T1</span><h3>{{TT_TASK}}</h3></div>
+          <div class="prob-grid">
+            <div><span>Éxito esperado</span>{{TT_SUCCESS}}</div>
+            <div><span>Errores potenciales</span>{{TT_ERRORS}}</div>
+          </div>
+        </div>
+        <div class="prob">
+          <div class="prob-h"><span class="idx">T2</span><h3>{{TT_TASK}}</h3></div>
+          <div class="prob-grid">
+            <div><span>Éxito esperado</span>{{TT_SUCCESS}}</div>
+            <div><span>Errores potenciales</span>{{TT_ERRORS}}</div>
+          </div>
+        </div>
+        <div class="prob">
+          <div class="prob-h"><span class="idx">T3</span><h3>{{TT_TASK}}</h3></div>
+          <div class="prob-grid">
+            <div><span>Éxito esperado</span>{{TT_SUCCESS}}</div>
+            <div><span>Errores potenciales</span>{{TT_ERRORS}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- First Click Test -->
+    <div>
+      <h2 class="sec-h">First Click Test</h2>
+      <p class="note-out">Determina dónde hace clic el usuario en su primera acción sobre una pantalla o árbol de navegación dado un objetivo.</p>
+      <!-- BLOQUE REPETIBLE PROB FIRST CLICK -->
+      <div class="probs">
+        <div class="prob">
+          <div class="prob-h"><span class="idx">F1</span><h3>{{FC_HYPOTHESIS}}</h3></div>
+          <div class="prob-grid" style="grid-template-columns:1fr;">
+            <div><span>Puntos críticos</span>{{FC_CRITICAL}}</div>
+          </div>
+        </div>
+        <div class="prob">
+          <div class="prob-h"><span class="idx">F2</span><h3>{{FC_HYPOTHESIS}}</h3></div>
+          <div class="prob-grid" style="grid-template-columns:1fr;">
+            <div><span>Puntos críticos</span>{{FC_CRITICAL}}</div>
+          </div>
+        </div>
+        <div class="prob">
+          <div class="prob-h"><span class="idx">F3</span><h3>{{FC_HYPOTHESIS}}</h3></div>
+          <div class="prob-grid" style="grid-template-columns:1fr;">
+            <div><span>Puntos críticos</span>{{FC_CRITICAL}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Validación con usuarios reales antes de aprobar Sitemap V2</span>
+    <span class="fr">Validación arquitectónica · 11 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 14: SECCIÓN 12-A · SITEMAP V2 -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">12-A · Estructura de navegación revisada</div>
+    <h1 class="title">Sitemap V2</h1>
+  </div>
+  <div class="bignum">12</div>
+  <div class="legend" style="margin-bottom:2mm;">
+    <span class="grp">Cambios</span>
+    <span class="smap-tag is-new">Nuevo</span>
+    <span class="smap-tag is-moved">Movido</span>
+    <span class="smap-tag is-merged">Fusionado</span>
+  </div>
+  <div class="t1" style="gap:12px; align-items:start;">
+    <!-- Sitemap V2 con etiquetas de cambio -->
+    <div class="sitemap">
+      <div class="smap-home">
+        <span class="sh-n">0.0</span>
+        <span class="sh-t">{{HOME_NAME}}</span>
+      </div>
+      <div class="smap-cols">
+        <div class="smap-l1">
+          <div class="nd-h">
+            <span class="nd-n">{{L1_NUM}}</span>
+            <span class="nd-t">{{L1_NAME}}</span>
+          </div>
+          <ul class="smap-l2">
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span> <span class="smap-tag is-new">Nuevo</span></li>
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+          </ul>
+        </div>
+        <div class="smap-l1">
+          <div class="nd-h">
+            <span class="nd-n">{{L1_NUM}}</span>
+            <span class="nd-t">{{L1_NAME}}</span>
+          </div>
+          <ul class="smap-l2">
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span> <span class="smap-tag is-moved">Movido</span></li>
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+          </ul>
+        </div>
+        <div class="smap-l1">
+          <div class="nd-h">
+            <span class="nd-n">{{L1_NUM}}</span>
+            <span class="nd-t">{{L1_NAME}}</span>
+          </div>
+          <ul class="smap-l2">
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span> <span class="smap-tag is-merged">Fusionado</span></li>
+          </ul>
+        </div>
+        <div class="smap-l1">
+          <div class="nd-h">
+            <span class="nd-n">{{L1_NUM}}</span>
+            <span class="nd-t">{{L1_NAME}}</span>
+          </div>
+          <ul class="smap-l2">
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span></li>
+            <li><span class="nd-n">{{L2_NUM}}</span><span class="nd-t">{{L2_NAME}}</span> <span class="smap-tag is-new">Nuevo</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- Mejoras incorporadas -->
+    <div class="panel tall">
+      <span class="lab">Mejoras incorporadas</span>
+      <ul class="gaps">
+        <!-- BLOQUE REPETIBLE MEJORA V2 -->
+        <li><span class="gk">{{V2_CHANGE_TITLE}}</span>{{V2_CHANGE_DESC}}</li>
+        <li><span class="gk">{{V2_CHANGE_TITLE}}</span>{{V2_CHANGE_DESC}}</li>
+        <li><span class="gk">{{V2_CHANGE_TITLE}}</span>{{V2_CHANGE_DESC}}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Versión revisada tras tree testing y first click · aprobada</span>
+    <span class="fr">Sitemap V2 · 12 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 15: SECCIÓN 13-A · DUDAS, BRECHAS Y RIESGOS -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">13-A · Qué resolver antes de continuar a Esqueleto</div>
+    <h1 class="title">Dudas, brechas y riesgos</h1>
+  </div>
+  <div class="bignum">13</div>
+  <div class="t3">
+    <!-- Col A: Brechas -->
+    <div class="col">
+      <div class="col-h">
+        <span class="cnum">A</span>
+        <h3>Brechas de arquitectura</h3>
+      </div>
+      <p class="col-note">Áreas del sistema de información sin definir o con cobertura incompleta.</p>
+      <!-- BLOQUE REPETIBLE BRECHA -->
+      <ul class="gaps">
+        <li><span class="gk">{{GAP_TITLE}}</span>{{GAP_DESC}}</li>
+        <li><span class="gk">{{GAP_TITLE}}</span>{{GAP_DESC}}</li>
+        <li><span class="gk">{{GAP_TITLE}}</span>{{GAP_DESC}}</li>
+      </ul>
+    </div>
+    <!-- Col B: Riesgos -->
+    <div class="col">
+      <div class="col-h">
+        <span class="cnum">B</span>
+        <h3>Riesgos</h3>
+      </div>
+      <p class="col-note">Factores que pueden comprometer la validez o implementación de la arquitectura.</p>
+      <!-- BLOQUE REPETIBLE RIESGO -->
+      <div class="risks">
+        <div class="risk">
+          <div class="risk-h">
+            <span class="rt">{{ARCH_RISK_TITLE}}</span>
+            <span class="badge b-alert">{{ARCH_RISK_SEVERITY}}</span>
+          </div>
+          <p>{{ARCH_RISK_MITIGATION}}</p>
+        </div>
+        <div class="risk">
+          <div class="risk-h">
+            <span class="rt">{{ARCH_RISK_TITLE}}</span>
+            <span class="badge b-warn">{{ARCH_RISK_SEVERITY}}</span>
+          </div>
+          <p>{{ARCH_RISK_MITIGATION}}</p>
+        </div>
+        <div class="risk">
+          <div class="risk-h">
+            <span class="rt">{{ARCH_RISK_TITLE}}</span>
+            <span class="badge b-pos">{{ARCH_RISK_SEVERITY}}</span>
+          </div>
+          <p>{{ARCH_RISK_MITIGATION}}</p>
+        </div>
+      </div>
+    </div>
+    <!-- Col C: Dudas -->
+    <div class="col">
+      <div class="col-h">
+        <span class="cnum">C</span>
+        <h3>Dudas para el cliente</h3>
+      </div>
+      <p class="col-note">Preguntas abiertas que requieren respuesta del cliente para avanzar.</p>
+      <!-- BLOQUE REPETIBLE DUDA -->
+      <ul class="qs">
+        <li>{{ARCH_QUESTION}}</li>
+        <li>{{ARCH_QUESTION}}</li>
+        <li>{{ARCH_QUESTION}}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Pendiente resolución antes de Fase 4 (Esqueleto)</span>
+    <span class="fr">Dudas, brechas y riesgos · 13 / 14</span>
+  </div>
+</div>
+
+<!-- PÁGINA 16: SECCIÓN 14-A · CIERRE / SIGUIENTES PASOS -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Arquitectura de la información · Estructura</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">14-A · Decisiones cerradas y próximos pasos</div>
+    <h1 class="title">Cierre · Siguientes pasos</h1>
+  </div>
+  <div class="bignum">14</div>
+  <div class="t3">
+    <!-- Col A: Decisiones cerradas -->
+    <div class="col">
+      <div class="col-h">
+        <span class="cnum">A</span>
+        <h3>Decisiones cerradas</h3>
+      </div>
+      <!-- BLOQUE REPETIBLE DECISIÓN -->
+      <ul class="checklist">
+        <li>
+          <span class="ck">{{DECISION_TITLE}}</span>
+          {{DECISION_DESC}}
+        </li>
+        <li>
+          <span class="ck">{{DECISION_TITLE}}</span>
+          {{DECISION_DESC}}
+        </li>
+        <li>
+          <span class="ck">{{DECISION_TITLE}}</span>
+          {{DECISION_DESC}}
+        </li>
+      </ul>
+    </div>
+    <!-- Col B: Validaciones pendientes -->
+    <div class="col">
+      <div class="col-h">
+        <span class="cnum">B</span>
+        <h3>Validaciones pendientes</h3>
+      </div>
+      <!-- BLOQUE REPETIBLE VALIDACIÓN PENDIENTE -->
+      <ul class="qs">
+        <li>{{PENDING_VALIDATION}}</li>
+        <li>{{PENDING_VALIDATION}}</li>
+        <li>{{PENDING_VALIDATION}}</li>
+      </ul>
+    </div>
+    <!-- Col C: Próximos pasos para Esqueleto -->
+    <div class="col">
+      <div class="col-h">
+        <span class="cnum">C</span>
+        <h3>Para arrancar Esqueleto</h3>
+      </div>
+      <!-- BLOQUE REPETIBLE PRÓXIMO PASO -->
+      <ul class="gaps">
+        <li>
+          <span class="gk">{{NEXT_STEP_TITLE}}</span>
+          <span class="hint">{{NEXT_STEP_DESC}}</span>
+        </li>
+        <li>
+          <span class="gk">{{NEXT_STEP_TITLE}}</span>
+          <span class="hint">{{NEXT_STEP_DESC}}</span>
+        </li>
+        <li>
+          <span class="gk">{{NEXT_STEP_TITLE}}</span>
+          <span class="hint">{{NEXT_STEP_DESC}}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">{{PROJECTNAME}} · Fase 3A (Arquitectura) → Fase 3B (Interacción)</span>
+    <span class="fr">Cierre y siguientes pasos · 14 / 14</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PARTE B: DISEÑO DE INTERACCIÓN
+     ═══════════════════════════════════════════════════════════════ -->
+
+<!-- PÁGINA 17: PORTADA-B -->
+<div class="cover page-break">
+  <div class="cover-noise"></div>
+  <div class="cover-grid"></div>
+  <div class="cover-accent-line"></div>
+  <div class="cover-big-num">S3B</div>
+  <div class="cover-inner">
+    <div class="cover-label">Fase 03 · Structure — Diseño de Interacción · {{YEAR}}</div>
+    <div class="cover-title">
+      {{DOCTITLE_ID_LINE_1}}<br>
+      <span>{{DOCTITLE_ID_LINE_2}}</span>
+    </div>
+    <div class="cover-subtitle">{{SUBTITLE_ID}}</div>
+    <div class="cover-chips">
+      <span class="cover-chip">{{SOLUTIONTYPE}}</span>
+      <span class="cover-chip">MVP</span>
+      <span class="cover-chip">{{MVPDEADLINE}}</span>
+      <span class="cover-chip">User Flow</span>
+      <span class="cover-chip">Strategic Features</span>
+      <span class="cover-chip">Happy Paths</span>
+    </div>
+  </div>
+  <div class="cover-footer">
+    <div class="cover-footer-left">
+      {{AGENCY}} · Cliente: {{CLIENT}}<br>
+      Proyecto: {{PROJECTNAME}} · {{TEAM}} · {{DATE}} · {{VERSION}}
+    </div>
+    <ul class="cover-section-list">
+      <li class="cover-section-item">01-B · Interaction Design Overview</li>
+      <li class="cover-section-item">UF-01 … UF-N · User Flow(s)</li>
+      <li class="cover-section-item">02-B · Strategic Features</li>
+      <li class="cover-section-item">HP-01 … HP-N · Happy Path(s)</li>
+      <li class="cover-section-item">Conclusiones</li>
+    </ul>
+  </div>
+</div>
+
+<!-- PÁGINA 18: DIVISOR PARTE-B -->
+<div class="section-divider page-break">
+  <div class="divider-accent-bar">
+    <div class="divider-num">3B</div>
+  </div>
+  <div class="divider-inner">
+    <div class="divider-content">
+      <div class="divider-label">Fase 03 · Structure</div>
+      <div class="divider-title">Interaction<br><span>Design</span></div>
+      <div class="divider-desc">Definición de comportamientos, recorridos y flujos de interacción.</div>
+    </div>
+    <div class="divider-footer">
+      <span>{{PROJECTNAME}} · {{DATE}} | Fase 03A (Arquitectura) → Fase 03B (Interacción)</span>
+    </div>
+  </div>
+</div>
+
+<!-- PÁGINA 19: SECCIÓN 01-B · INTERACTION DESIGN OVERVIEW -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Estructura · Diseño de interacción</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Sector</span><span class="meta-v">{{SECTOR}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">01-B · Síntesis de interacción</div>
+    <h1 class="title">Interaction Design Overview</h1>
+    <p class="subtitle">Cómo interactúan los usuarios con el sistema, qué objetivos persiguen en cada recorrido y qué comportamientos críticos se han diseñado para sostenerlos.</p>
+  </div>
+  <div class="bignum">01</div>
+  <div class="exec-grid">
+    <div class="exec-panel">
+      <div class="ep-h">
+        <h3>Cómo interactúan los usuarios</h3>
+        <span class="badge b-accent">Patrón</span>
+      </div>
+      <ul class="exec-list">
+        <li>{{INTERACTION_PATTERN_01}}</li>
+        <li>{{INTERACTION_PATTERN_02}}</li>
+        <li>{{INTERACTION_PATTERN_03}}</li>
+      </ul>
+    </div>
+    <div class="exec-panel">
+      <div class="ep-h">
+        <h3>Objetivos que persiguen</h3>
+        <span class="badge b-accent">Objetivo</span>
+      </div>
+      <ul class="exec-list">
+        <li>{{INTERACTION_GOAL_01}}</li>
+        <li>{{INTERACTION_GOAL_02}}</li>
+        <li>{{INTERACTION_GOAL_03}}</li>
+      </ul>
+    </div>
+    <div class="exec-panel">
+      <div class="ep-h">
+        <h3>Comportamientos críticos</h3>
+        <span class="badge b-warn">Crítico</span>
+      </div>
+      <ul class="exec-list">
+        <li>{{CRITICAL_BEHAVIOR_01}}</li>
+        <li>{{CRITICAL_BEHAVIOR_02}}</li>
+        <li>{{CRITICAL_BEHAVIOR_03}}</li>
+      </ul>
+    </div>
+    <div class="exec-panel is-hyp">
+      <div class="ep-h">
+        <h3>Principios aplicados</h3>
+        <span class="badge b-warn">Principio</span>
+      </div>
+      <ul class="exec-list">
+        <li>{{INTERACTION_PRINCIPLE_01}}</li>
+        <li>{{INTERACTION_PRINCIPLE_02}}</li>
+        <li>{{INTERACTION_PRINCIPLE_03}}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Síntesis de los patrones de interacción del sistema</span>
+    <span class="fr">Interaction Design Overview · 1 / N</span>
+  </div>
+</div>
+
+<!-- PÁGINA 20: SECCIÓN UF-01 · USER FLOW #1 -->
+<!-- BLOQUE REPETIBLE USER FLOW — duplicar y actualizar índice UF-NN -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Estructura · Diseño de interacción</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Flujo</span><span class="meta-v">UF-01</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">UF-01 · Recorrido estructural 1</div>
+    <h1 class="title">User flow · {{FLOW_NAME}}</h1>
+    <p class="subtitle">Inicio, decisiones, pantallas, acciones y finalización del recorrido principal.</p>
+  </div>
+  <div class="bignum">UF1</div>
+
+  <!-- Leyenda del diagrama -->
+  <div class="flow-legend">
+    <span class="grp">Leyenda</span>
+    <span class="sw start"></span><span>Inicio / Fin</span>
+    <span class="sw action"></span><span>Pantalla / Acción</span>
+    <span class="sw decision"></span><span>Decisión</span>
+  </div>
+
+  <div class="flow-map">
+    <!-- Lane 1: Flujo principal -->
+    <div class="flow-lane">
+      <div class="flow-lane-label">Flujo principal</div>
+      <div class="flow-track">
+        <div class="flow-node start">
+          <span class="fn-k">Inicio</span>
+          <span class="fn-t">{{FLOW_START}}</span>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node action">
+          <span class="fn-k">Pantalla</span>
+          <span class="fn-t">{{FLOW_STEP_01}}</span>
+          <span class="fn-d">{{FLOW_STEP_01_DESC}}</span>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-decision">
+          <span class="fd-k">Decisión</span>
+          <span class="fd-t">{{FLOW_DECISION_01}}</span>
+        </div>
+        <div class="flow-arrow branch-yes" data-label="Sí"></div>
+        <div class="flow-node action">
+          <span class="fn-k">Pantalla</span>
+          <span class="fn-t">{{FLOW_STEP_02}}</span>
+          <span class="fn-d">{{FLOW_STEP_02_DESC}}</span>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node action">
+          <span class="fn-k">Acción</span>
+          <span class="fn-t">{{FLOW_STEP_03}}</span>
+          <span class="fn-d">{{FLOW_STEP_03_DESC}}</span>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node end">
+          <span class="fn-k">Fin</span>
+          <span class="fn-t">{{FLOW_END}}</span>
+        </div>
+      </div>
+    </div>
+    <!-- Lane 2: Camino alternativo -->
+    <div class="flow-lane">
+      <div class="flow-lane-label">Camino alternativo</div>
+      <div class="flow-track">
+        <!-- nodos invisibles para alinear con flujo principal -->
+        <div class="flow-node start" style="visibility:hidden;"><span class="fn-k">—</span><span class="fn-t">—</span></div>
+        <div class="flow-arrow" style="visibility:hidden;"></div>
+        <div class="flow-node action" style="visibility:hidden;"><span class="fn-k">—</span><span class="fn-t">—</span></div>
+        <div class="flow-arrow" style="visibility:hidden;"></div>
+        <div class="flow-decision" style="visibility:hidden;"><span class="fd-k">—</span><span class="fd-t">—</span></div>
+        <div class="flow-arrow branch-no" data-label="No"></div>
+        <div class="flow-node action">
+          <span class="fn-k">Pantalla</span>
+          <span class="fn-t">{{FLOW_ALT_STEP}}</span>
+          <span class="fn-d">Ruta alternativa</span>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node action">
+          <span class="fn-k">Resultado</span>
+          <span class="fn-t">{{FLOW_ALT_RESULT}}</span>
+          <span class="fn-d">Resolución alt.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Flujo UF-01 · {{FLOW_NAME}}</span>
+    <span class="fr">User flow UF-01 · 2 / N</span>
+  </div>
+</div>
+
+<!-- PÁGINA 21: SECCIÓN 02-B · STRATEGIC FEATURES -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Estructura · Diseño de interacción</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">02-B · Funcionalidades con mayor impacto estructural</div>
+    <h1 class="title">Strategic features</h1>
+  </div>
+  <div class="bignum">02</div>
+  <div class="legend" style="margin-bottom:2mm;">
+    <span class="grp">Prioridad</span>
+    <span class="badge b-must">Must</span>
+    <span class="badge b-should">Should</span>
+    <span class="badge b-could">Could</span>
+    &nbsp;&nbsp;
+    <span class="grp">Complejidad</span>
+    <span style="display:inline-flex; gap:3px;">
+      <span class="conf">
+        <span class="d on"></span><span class="d on"></span><span class="d on"></span><span class="d"></span><span class="d"></span>
+      </span>
+      <span style="font-size:6.5pt; color:var(--mute);">Alta</span>
+    </span>
+    <span style="display:inline-flex; gap:3px;">
+      <span class="conf">
+        <span class="d on"></span><span class="d on"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+      </span>
+      <span style="font-size:6.5pt; color:var(--mute);">Media</span>
+    </span>
+    <span style="display:inline-flex; gap:3px;">
+      <span class="conf">
+        <span class="d on"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+      </span>
+      <span style="font-size:6.5pt; color:var(--mute);">Baja</span>
+    </span>
+  </div>
+  <!-- BLOQUE REPETIBLE FEATURE-CARD — duplicar para cada feature estratégica -->
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="fc-h">
+        <span class="fc-id">{{FEATURE_ID}}</span>
+        <h3>{{FEATURE_NAME}}</h3>
+        <span class="badge b-must">{{FEATURE_PRIORITY}}</span>
+      </div>
+      <div class="fc-d">{{FEATURE_DESCRIPTION}}</div>
+      <div class="feature-trigger">
+        <span class="mk">Trigger</span>
+        <p>{{FEATURE_TRIGGER}}</p>
+      </div>
+      <div class="feature-grid-meta">
+        <div><span class="mk">Obj. negocio</span><p>{{FEATURE_GOAL}}</p></div>
+        <div><span class="mk">Nec. usuario</span><p>{{FEATURE_USER_NEED}}</p></div>
+        <div><span class="mk">Resultado</span><p>{{FEATURE_OUTCOME}}</p></div>
+        <div><span class="mk">KPI</span><p class="feature-kpi">{{FEATURE_KPI}}</p></div>
+        <div style="grid-column:span 2;">
+          <span class="mk">Complejidad</span>
+          <span class="conf">
+            <span class="d on"></span><span class="d on"></span><span class="d on"></span><span class="d"></span><span class="d"></span>
+          </span>
+          <span style="font-size:6.5pt; color:var(--mute); margin-left:4px;">{{FEATURE_COMPLEXITY}}</span>
+        </div>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="fc-h">
+        <span class="fc-id">{{FEATURE_ID}}</span>
+        <h3>{{FEATURE_NAME}}</h3>
+        <span class="badge b-should">{{FEATURE_PRIORITY}}</span>
+      </div>
+      <div class="fc-d">{{FEATURE_DESCRIPTION}}</div>
+      <div class="feature-trigger">
+        <span class="mk">Trigger</span>
+        <p>{{FEATURE_TRIGGER}}</p>
+      </div>
+      <div class="feature-grid-meta">
+        <div><span class="mk">Obj. negocio</span><p>{{FEATURE_GOAL}}</p></div>
+        <div><span class="mk">Nec. usuario</span><p>{{FEATURE_USER_NEED}}</p></div>
+        <div><span class="mk">Resultado</span><p>{{FEATURE_OUTCOME}}</p></div>
+        <div><span class="mk">KPI</span><p class="feature-kpi">{{FEATURE_KPI}}</p></div>
+        <div style="grid-column:span 2;">
+          <span class="mk">Complejidad</span>
+          <span class="conf">
+            <span class="d on"></span><span class="d on"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+          </span>
+          <span style="font-size:6.5pt; color:var(--mute); margin-left:4px;">{{FEATURE_COMPLEXITY}}</span>
+        </div>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="fc-h">
+        <span class="fc-id">{{FEATURE_ID}}</span>
+        <h3>{{FEATURE_NAME}}</h3>
+        <span class="badge b-could">{{FEATURE_PRIORITY}}</span>
+      </div>
+      <div class="fc-d">{{FEATURE_DESCRIPTION}}</div>
+      <div class="feature-trigger">
+        <span class="mk">Trigger</span>
+        <p>{{FEATURE_TRIGGER}}</p>
+      </div>
+      <div class="feature-grid-meta">
+        <div><span class="mk">Obj. negocio</span><p>{{FEATURE_GOAL}}</p></div>
+        <div><span class="mk">Nec. usuario</span><p>{{FEATURE_USER_NEED}}</p></div>
+        <div><span class="mk">Resultado</span><p>{{FEATURE_OUTCOME}}</p></div>
+        <div><span class="mk">KPI</span><p class="feature-kpi">{{FEATURE_KPI}}</p></div>
+        <div style="grid-column:span 2;">
+          <span class="mk">Complejidad</span>
+          <span class="conf">
+            <span class="d on"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+          </span>
+          <span style="font-size:6.5pt; color:var(--mute); margin-left:4px;">{{FEATURE_COMPLEXITY}}</span>
+        </div>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="fc-h">
+        <span class="fc-id">{{FEATURE_ID}}</span>
+        <h3>{{FEATURE_NAME}}</h3>
+        <span class="badge b-could">{{FEATURE_PRIORITY}}</span>
+      </div>
+      <div class="fc-d">{{FEATURE_DESCRIPTION}}</div>
+      <div class="feature-trigger">
+        <span class="mk">Trigger</span>
+        <p>{{FEATURE_TRIGGER}}</p>
+      </div>
+      <div class="feature-grid-meta">
+        <div><span class="mk">Obj. negocio</span><p>{{FEATURE_GOAL}}</p></div>
+        <div><span class="mk">Nec. usuario</span><p>{{FEATURE_USER_NEED}}</p></div>
+        <div><span class="mk">Resultado</span><p>{{FEATURE_OUTCOME}}</p></div>
+        <div><span class="mk">KPI</span><p class="feature-kpi">{{FEATURE_KPI}}</p></div>
+        <div style="grid-column:span 2;">
+          <span class="mk">Complejidad</span>
+          <span class="conf">
+            <span class="d on"></span><span class="d on"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+          </span>
+          <span style="font-size:6.5pt; color:var(--mute); margin-left:4px;">{{FEATURE_COMPLEXITY}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Features con mayor impacto en la arquitectura de interacción</span>
+    <span class="fr">Strategic features · 3 / N</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BLOQUE BASE HAPPY PATH — REPETIR N_HAPPY_PATHS VECES
+
+     INSTRUCCIONES PARA EL AGENTE:
+     1. Duplica ESTE bloque completo (desde este comentario hasta </div>\n\n)
+        tantas veces como indique el parámetro N_HAPPY_PATHS.
+     2. En cada copia actualiza:
+        · El índice del meta: HP-01 → HP-02, HP-03 … HP-NN
+        · El kicker: "HP-01 · Recorrido óptimo 1" → "HP-02 · Recorrido óptimo 2" …
+        · El bignum: HP1 → HP2, HP3 … HPN
+        · TODOS los placeholders {{HP_*}} → {{HP2_*}}, {{HP3_*}} … {{HPN_*}}
+          (p. ej. {{HP_NAME}} → {{HP2_NAME}}, {{HP_STEP_01}} → {{HP2_STEP_01}} …)
+        · El footer: "HP-01 · 4 / N" → "HP-02 · 5 / N", etc.
+     3. El bloque con el prefijo sin número (HP_*) es siempre HP-01.
+     4. NO dejes ningún placeholder {{...}} sin sustituir en el output final.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Estructura · Diseño de interacción</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Happy Path</span><span class="meta-v">HP-01</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+  <div class="titlewrap">
+    <div class="kicker">HP-01 · Recorrido óptimo 1</div>
+    <h1 class="title">Happy path · {{HP_NAME}}</h1>
+    <p class="subtitle">Secuencia ideal de pasos sin fricción para alcanzar {{HP_GOAL}}.</p>
+  </div>
+  <div class="bignum">HP1</div>
+
+  <div class="hp-meta">
+    <div><span class="mk">Objetivo</span><p>{{HP_GOAL}}</p></div>
+    <div><span class="mk">Contexto</span><p>{{HP_CONTEXT}}</p></div>
+    <div><span class="mk">Punto de entrada</span><p>{{HP_ENTRY}}</p></div>
+    <div><span class="mk">Resultado esperado</span><p>{{HP_RESULT}}</p></div>
+  </div>
+
+  <div class="happy-path">
+    <!-- Step 1 -->
+    <div class="happy-step">
+      <div class="hs-num">1</div>
+      <span class="hs-card">Paso 1</span>
+      <div class="hs-action">{{HP_STEP_01}}</div>
+      <div class="hs-state">Estado del sistema</div>
+      <div class="hs-result"><span class="mk">Resultado</span>{{HP_STEP_01_RESULT}}</div>
+      <span class="badge b-pos">Completado</span>
+    </div>
+    <div class="happy-connector"></div>
+    <!-- Step 2 -->
+    <div class="happy-step">
+      <div class="hs-num">2</div>
+      <span class="hs-card">Paso 2</span>
+      <div class="hs-action">{{HP_STEP_02}}</div>
+      <div class="hs-state">Estado del sistema</div>
+      <div class="hs-result"><span class="mk">Resultado</span>{{HP_STEP_02_RESULT}}</div>
+      <span class="badge b-pos">Completado</span>
+    </div>
+    <div class="happy-connector"></div>
+    <!-- Step 3 -->
+    <div class="happy-step">
+      <div class="hs-num">3</div>
+      <span class="hs-card">Paso 3</span>
+      <div class="hs-action">{{HP_STEP_03}}</div>
+      <div class="hs-state">Estado del sistema</div>
+      <div class="hs-result"><span class="mk">Resultado</span>{{HP_STEP_03_RESULT}}</div>
+      <span class="badge b-pos">Completado</span>
+    </div>
+    <div class="happy-connector"></div>
+    <!-- Step 4 -->
+    <div class="happy-step">
+      <div class="hs-num">4</div>
+      <span class="hs-card">Paso 4</span>
+      <div class="hs-action">{{HP_STEP_04}}</div>
+      <div class="hs-state">Estado final</div>
+      <div class="hs-result"><span class="mk">Resultado</span>{{HP_STEP_04_RESULT}}</div>
+      <span class="badge b-accent">Final</span>
+    </div>
+  </div>
+
+  <div class="hp-outcome">
+    <div class="ob">
+      <span class="mk">Resultado esperado</span>
+      <p>{{HP_RESULT}}</p>
+    </div>
+    <div class="ob">
+      <span class="mk">Valor para el negocio</span>
+      <p>{{HP_BUSINESS_VALUE}}</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">Recorrido óptimo HP-01 · {{HP_NAME}}</span>
+    <span class="fr">Happy path HP-01 · 4 / N</span>
+  </div>
+</div>
+
+
+<!-- ÚLTIMA PÁGINA PARTE B: INTERACTION DESIGN CONCLUSIONS -->
+<div class="dr-scope page-break">
+  <div class="mast">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 22 22" fill="none" aria-label="Logo">
+        <circle cx="8" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.15"/>
+        <circle cx="14" cy="11" r="7" stroke="#1E293B" stroke-width="1.5" fill="#534AB7" fill-opacity="0.6"/>
+      </svg>
+      <div class="brand-tx">
+        <span class="brand-name">{{AGENCY}}</span>
+        <span class="brand-sub">Estructura · Diseño de interacción · Conclusiones</span>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="meta-k">Cliente</span><span class="meta-v">{{CLIENT}}</span>
+      <span class="meta-k">Proyecto</span><span class="meta-v">{{PROJECTNAME}}</span>
+      <span class="meta-k">Sector</span><span class="meta-v">{{SECTOR}}</span>
+      <span class="meta-k">Fecha</span><span class="meta-v">{{DATE}}</span>
+    </div>
+  </div>
+
+  <div class="titlewrap">
+    <span class="kicker">Cierre de la capa de interacción</span>
+    <h1 class="title">Interaction design <span>conclusions</span></h1>
+    <p class="subtitle">Decisiones clave tomadas, riesgos y dependencias detectados, y recomendaciones para arrancar la capa de Esqueleto.</p>
+    <div class="bignum">07</div>
+  </div>
+  <div class="rule"></div>
+
+  <div class="body">
+    <div class="t3">
+      <!-- Columna A: Decisiones clave -->
+      <div class="col">
+        <div class="col-h"><span class="cnum">A</span> Decisiones clave</div>
+        <div class="col-note">Acuerdos de interacción ya tomados, sin más validación pendiente.</div>
+        <ul class="checklist">
+          <li><span class="ck">{{DECISION_TITLE_01}}</span> {{DECISION_DESC_01}}</li>
+          <li><span class="ck">{{DECISION_TITLE_02}}</span> {{DECISION_DESC_02}}</li>
+          <li><span class="ck">{{DECISION_TITLE_03}}</span> {{DECISION_DESC_03}}</li>
+        </ul>
+      </div>
+      <!-- Columna B: Riesgos y dependencias -->
+      <div class="col">
+        <div class="col-h"><span class="cnum">B</span> Riesgos y dependencias</div>
+        <div class="col-note">Elementos que pueden bloquear o degradar la experiencia diseñada.</div>
+        <div class="risks">
+          <div class="risk">
+            <div class="risk-h">
+              <span class="rt">{{RISK_TITLE}}</span>
+              <span class="badge b-warn">{{RISK_LEVEL}}</span>
+            </div>
+            <p><span class="mk">Impacto:</span> {{RISK_DESC}}</p>
+          </div>
+          <div class="risk">
+            <div class="risk-h">
+              <span class="rt">{{DEPENDENCY_TITLE}}</span>
+              <span class="badge b-alert">{{DEPENDENCY_LEVEL}}</span>
+            </div>
+            <p><span class="mk">Depende de:</span> {{DEPENDENCY_DESC}}</p>
+          </div>
+          <div class="risk">
+            <div class="risk-h">
+              <span class="rt">{{RISK_TITLE_02}}</span>
+              <span class="badge b-warn">{{RISK_LEVEL_02}}</span>
+            </div>
+            <p><span class="mk">Impacto:</span> {{RISK_DESC_02}}</p>
+          </div>
+        </div>
+      </div>
+      <!-- Columna C: Para arrancar Skeleton -->
+      <div class="col">
+        <div class="col-h"><span class="cnum">C</span> Para arrancar Skeleton</div>
+        <div class="col-note">Entregables y validaciones previas necesarias antes de Fase 4.</div>
+        <ul class="gaps">
+          <li><span class="gk">{{NEXT_STEP_TITLE_01}}</span> {{NEXT_STEP_DESC_01}}</li>
+          <li><span class="gk">{{NEXT_STEP_TITLE_02}}</span> {{NEXT_STEP_DESC_02}}</li>
+          <li><span class="gk">{{NEXT_STEP_TITLE_03}}</span> {{NEXT_STEP_DESC_03}}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="fl">Confidencial · Documento de trabajo</span>
+    <span class="fc">{{PROJECTNAME}} · Fase 3 (Estructura) → Fase 4 (Esqueleto)</span>
+    <span class="fr">Cierre y siguientes pasos · 7 / N</span>
+  </div>
+</div>
+
+</body>
+</html>

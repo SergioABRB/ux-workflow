@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<title>UX Scope · Plantillas de Referencia · Fase 2</title>
+<style>
+/* ============================================================
+   PLANTILLAS DE REFERENCIA — FASE 2 · SCOPE / ANÁLISIS DE CONTENIDO
+   Archivo: ux-templates-fase2.html
+   Modelo: Jesse James Garrett · Capa 2 (Alcance)
+   Uso: Referencia visual y de código para generar el entregable
+        de definición de alcance y análisis de contenido en HTML
+        imprimible como PDF (A4 landscape).
+   Continuidad: hereda el sistema visual de Fase 1. La PORTADA y el
+        DIVISOR reutilizan el sistema principal; todas las páginas de
+        contenido reutilizan y extienden el sistema .dr-scope.
+   ============================================================ */
+
+/* ── TOKENS GLOBALES (heredados de Fase 1) ── */
+:root {
+  --bg:           #F8F7F4;
+  --ink:          #1E293B;
+  --muted:        #64748B;
+  --line:         #E2E1DC;
+  --card:         #FFFFFF;
+  --accent:       #06B6D4;
+  --violet:       #534AB7;
+  --green:        #0E9488;
+  --blue:         #534AB7;
+  --purple:       #7C5CFF;
+  --gold:         #0369A1;
+  --brown:        #475569;
+  --dark-bg:       #16202E;
+  --dark-surface:  #1E293B;
+  --dark-surface2: #273548;
+  --dark-border:   rgba(255,255,255,0.10);
+  --dark-muted:    #7C8AA0;
+  --dark-muted2:   #AAB6C8;
+  --dark-ink:      #F1F3F7;
+}
+
+/* ── RESET GLOBAL + PRINT COLOR ── */
+*, *::before, *::after {
+  box-sizing: border-box; margin: 0; padding: 0;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  color-adjust: exact !important;
+}
+@media print {
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: white;
+  color: var(--ink);
+  font-size: 10pt;
+  line-height: 1.5;
+}
+
+/* ── PAGINACIÓN ── */
+@page { size: A4 landscape; margin: 0; }
+.page-break { page-break-after: always; }
+
+/* ── FOOTER DE PÁGINA ── */
+.page-footer {
+  position: absolute; bottom: 5mm; right: 8mm;
+  font-family: 'Inter', ui-monospace, monospace;
+  font-size: 6pt; letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.2); z-index: 10;
+}
+.page-footer-light {
+  position: absolute; bottom: 5mm; right: 8mm;
+  font-family: 'Inter', ui-monospace, monospace;
+  font-size: 6pt; letter-spacing: 0.1em;
+  color: var(--muted); z-index: 10;
+}
+
+
+/* ============================================================
+   PORTADA  (reutilizada de Fase 1, sin cambios estructurales)
+   ============================================================ */
+.cover {
+  width: 297mm; height: 210mm;
+  background: var(--ink);
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+}
+.cover-noise {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 15% 25%, rgba(6,182,212,0.25) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 75%, rgba(83,74,183,0.18) 0%, transparent 45%);
+}
+.cover-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 24mm 24mm;
+}
+.cover-accent-line {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3pt; background: var(--accent); z-index: 3;
+}
+.cover-big-num {
+  position: absolute; right: 14mm; top: 50%; transform: translateY(-50%);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 180pt; font-weight: 900;
+  color: rgba(255,255,255,0.03); line-height: 1; z-index: 1;
+}
+.cover-inner {
+  position: relative; z-index: 2;
+  flex: 1; display: flex; flex-direction: column;
+  padding: 18mm 22mm;
+}
+.cover-label {
+  font-family: 'Inter', ui-monospace, monospace;
+  font-size: 7pt; letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgba(255,255,255,0.35); margin-bottom: 6mm;
+}
+.cover-title {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 42pt; font-weight: 900; color: #fff;
+  line-height: 0.92; margin-bottom: 5mm;
+}
+.cover-title span { color: var(--accent); }
+.cover-subtitle {
+  font-size: 10pt; color: rgba(255,255,255,0.5);
+  max-width: 120mm; line-height: 1.6; margin-bottom: 12mm;
+}
+.cover-chips { display: flex; gap: 3mm; flex-wrap: wrap; }
+.cover-chip {
+  font-family: 'Inter', ui-monospace, monospace;
+  font-size: 7pt; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 2mm 5mm; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 2pt; color: rgba(255,255,255,0.6);
+}
+.cover-footer {
+  position: absolute; bottom: 12mm; left: 22mm; right: 22mm;
+  display: flex; justify-content: space-between;
+  align-items: flex-end; z-index: 2;
+}
+.cover-footer-left {
+  font-family: 'Inter', ui-monospace, monospace;
+  font-size: 7pt; color: rgba(255,255,255,0.25); letter-spacing: 0.1em;
+}
+.cover-section-list { display: flex; flex-direction: column; gap: 2mm; text-align: right; }
+.cover-section-item { font-size: 8pt; color: rgba(255,255,255,0.35); letter-spacing: 0.06em; }
+
+
+/* ============================================================
+   DIVISOR DE SECCIÓN  (reutilizado de Fase 1 — opcional en Fase 2)
+   ============================================================ */
+.section-divider {
+  width: 297mm; height: 210mm;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+}
+.divider-accent-bar {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 60mm; background: var(--ink);
+}
+.divider-inner {
+  position: relative; z-index: 2;
+  flex: 1; display: flex; align-items: center; padding: 0 22mm;
+}
+.divider-num {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 80pt; font-weight: 900;
+  color: rgba(255,255,255,0.12);
+  position: absolute; left: 2mm; line-height: 1;
+}
+.divider-content { margin-left: 66mm; }
+.divider-label {
+  font-family: 'Inter', ui-monospace, monospace;
+  font-size: 7pt; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 3mm;
+}
+.divider-title {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 36pt; font-weight: 900; line-height: 1.0; color: var(--ink);
+}
+.divider-title span { color: var(--accent); }
+.divider-desc {
+  font-size: 9pt; color: var(--muted);
+  margin-top: 4mm; max-width: 130mm; line-height: 1.6;
+}
+.divider-footer {
+  position: absolute; bottom: 10mm; left: 22mm; right: 22mm;
+  display: flex; justify-content: space-between; z-index: 2;
+}
+.divider-footer span {
+  font-family: 'Inter', ui-monospace, monospace;
+  font-size: 7pt; color: var(--muted); letter-spacing: 0.1em;
+}
+
+
+/* ============================================================
+   SISTEMA .dr-scope  (heredado íntegro de Fase 1)
+   Sistema visual analítico aislado bajo .dr-scope. Es la BASE
+   de todas las páginas de contenido de Fase 2.
+   Estructura de página:
+     <div class="dr-scope page-break"><main class="sheet">…</main></div>
+   ============================================================ */
+.dr-scope {
+  --ink:#1E293B; --ink2:#334155; --slate:#475569; --mute:#64748B;
+  --line:#E2E1DC; --line2:#D6D5CF; --fill:#F1F0EC; --fill2:#E9E8E3;
+  --paper:#FFFFFF; --canvas:#ECEBE6;
+  --accent:#534AB7; --accent-soft:#ECEBF8; --accent-line:#CFCBED;
+  --pos:#0E9488; --pos-bg:#E3F5F2;
+  --warn:#0369A1; --warn-bg:#E2F1F8;
+  --alert:#06B6D4; --alert-bg:#E0F7FB;
+}
+.dr-scope {margin:0;padding:0;}
+.dr-scope {font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+.dr-scope .sheet {position:relative;width:297mm;min-height:210mm;background:var(--paper);
+  padding:12mm 14mm 9mm;display:flex;flex-direction:column;}
+@media screen {
+.dr-scope {background:var(--canvas);padding:26px 0;}
+.dr-scope .sheet {margin:0 auto;box-shadow:0 1px 2px rgba(20,24,32,.06),0 24px 60px rgba(20,24,32,.14);}
+}
+@media print {
+.dr-scope {background:#fff;}
+.dr-scope .sheet {box-shadow:none;margin:0;height:210mm;}
+}
+.dr-scope .mast {display:flex;justify-content:space-between;align-items:flex-start;gap:24px;}
+.dr-scope .brand {display:flex;align-items:center;gap:9px;}
+.dr-scope .mark {width:24px;height:24px;flex:none;}
+.dr-scope .brand-tx {line-height:1.1;}
+.dr-scope .brand-name {font-weight:700;font-size:12.5px;letter-spacing:.2px;}
+.dr-scope .brand-sub {font-size:8px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mute);font-weight:600;margin-top:2px;}
+.dr-scope .meta {display:grid;grid-template-columns:repeat(4,auto);gap:0 22px;text-align:left;}
+.dr-scope .meta-k {font-size:7.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--mute);font-weight:700;}
+.dr-scope .meta-v {font-size:11px;font-weight:600;color:var(--ink2);margin-top:2px;max-width:140px;}
+.dr-scope .titlewrap {display:flex;align-items:flex-end;justify-content:space-between;margin-top:14px;}
+.dr-scope .kicker {font-size:9px;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent);font-weight:700;}
+.dr-scope .title {font-size:27px;font-weight:800;letter-spacing:-.6px;line-height:1.02;margin:5px 0 0;}
+.dr-scope .subtitle {font-size:11px;color:var(--slate);margin-top:5px;max-width:560px;font-weight:450;line-height:1.4;}
+.dr-scope .bignum {font-size:60px;font-weight:800;color:var(--fill2);letter-spacing:-3px;line-height:.8;
+  font-variant-numeric:tabular-nums;user-select:none;}
+.dr-scope .rule {height:2.5px;background:var(--accent);margin-top:11px;border-radius:2px;width:46px;}
+.dr-scope .rule-full {height:1px;background:var(--line);margin-top:11px;}
+.dr-scope .body {flex:1;display:flex;flex-direction:column;padding-top:13px;}
+.dr-scope .sec-h {display:flex;align-items:baseline;gap:9px;margin-bottom:9px;}
+.dr-scope .sec-h h2 {font-size:13px;font-weight:700;letter-spacing:.2px;margin:0;}
+.dr-scope .sec-h .note {font-size:9.5px;color:var(--mute);font-weight:500;}
+.dr-scope .lab {font-size:7.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--mute);font-weight:700;}
+.dr-scope .hint {color:var(--mute);font-weight:450;}
+.dr-scope .t1 {display:grid;grid-template-columns:0.92fr 1.45fr;gap:18px;flex:1;}
+.dr-scope .panel {background:var(--fill);border:1px solid var(--line);border-radius:11px;padding:14px 15px;}
+.dr-scope .panel.tall {display:flex;flex-direction:column;}
+.dr-scope .facts {display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;margin:10px 0 13px;}
+.dr-scope .fact-k {font-size:7.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--mute);font-weight:700;}
+.dr-scope .fact-v {font-size:11px;font-weight:600;color:var(--ink2);margin-top:2px;line-height:1.25;}
+.dr-scope .field {margin-top:11px;}
+.dr-scope .field:first-child {margin-top:0;}
+.dr-scope .field-k {font-size:8.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px;}
+.dr-scope .field-v {font-size:10.5px;line-height:1.45;margin:0;}
+.dr-scope .divider {height:1px;background:var(--line2);margin:13px 0;}
+.dr-scope .probs {display:flex;flex-direction:column;gap:10px;}
+.dr-scope .prob {border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:11px 13px;}
+.dr-scope .prob-h {display:flex;align-items:center;gap:9px;}
+.dr-scope .prob-h .idx {font-size:11px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;width:18px;flex:none;}
+.dr-scope .prob-h h3 {font-size:11.5px;font-weight:700;margin:0;flex:1;line-height:1.2;}
+.dr-scope .prob-d {font-size:9.5px;line-height:1.4;margin:7px 0 9px;}
+.dr-scope .prob-grid {display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.dr-scope .prob-grid .mk {font-size:7.5px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);font-weight:700;display:block;margin-bottom:3px;}
+.dr-scope .prob-grid p {font-size:9.5px;line-height:1.38;margin:0;}
+.dr-scope .badge {display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;
+  font-size:9px;font-weight:700;letter-spacing:.2px;white-space:nowrap;line-height:1;}
+.dr-scope .badge::before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.dr-scope .b-pos {color:var(--pos);background:var(--pos-bg);}
+.dr-scope .b-warn {color:var(--warn);background:var(--warn-bg);}
+.dr-scope .b-alert {color:var(--alert);background:var(--alert-bg);}
+.dr-scope .b-accent {color:var(--accent);background:var(--accent-soft);}
+.dr-scope .legend {display:flex;gap:26px;margin-bottom:11px;flex-wrap:wrap;}
+.dr-scope .legend .grp {display:flex;align-items:center;gap:9px;}
+.dr-scope .legend .lab {margin-right:2px;}
+.dr-scope .matrix {width:100%;border-collapse:separate;border-spacing:0;font-size:10px;}
+.dr-scope .matrix th {text-align:left;font-size:8px;letter-spacing:1.1px;text-transform:uppercase;color:var(--mute);
+  font-weight:700;padding:0 12px 8px;border-bottom:1.5px solid var(--ink);vertical-align:bottom;}
+.dr-scope .matrix td {padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.36;}
+.dr-scope .matrix tr:last-child td {border-bottom:none;}
+.dr-scope .matrix .c-idx {width:30px;color:var(--accent);font-weight:800;font-size:12px;font-variant-numeric:tabular-nums;}
+.dr-scope .matrix .c-sol {width:33%;}
+.dr-scope .matrix .c-sol b {font-weight:700;font-size:10.5px;display:block;margin-bottom:2px;}
+.dr-scope .matrix .c-heu {width:26%;color:var(--ink2);}
+.dr-scope .matrix .c-heu b {font-weight:600;color:var(--accent);}
+.dr-scope .matrix .c-imp, .dr-scope .matrix .c-cpx {width:13%;}
+.dr-scope .matrix tbody tr:nth-child(even) td {background:var(--fill);}
+.dr-scope .tfoot-note {margin-top:11px;font-size:9px;color:var(--mute);display:flex;align-items:center;gap:7px;}
+.dr-scope .tfoot-note::before {content:"";width:14px;height:2px;background:var(--accent);border-radius:2px;}
+.dr-scope .t3 {display:grid;grid-template-columns:1fr 1fr 1.02fr;gap:0;flex:1;}
+.dr-scope .t3 .col {padding:0 18px;border-left:1px solid var(--line);}
+.dr-scope .t3 .col:first-child {padding-left:0;border-left:none;}
+.dr-scope .t3 .col:last-child {padding-right:0;}
+.dr-scope .col-h {display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+.dr-scope .col-h .cnum {font-size:9px;font-weight:800;color:#fff;background:var(--accent);width:18px;height:18px;
+  border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none;font-variant-numeric:tabular-nums;}
+.dr-scope .col-h h2 {font-size:12px;font-weight:700;margin:0;}
+.dr-scope .col-note {font-size:8.5px;color:var(--mute);margin:0 0 11px 26px;line-height:1.3;}
+.dr-scope .gaps {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;}
+.dr-scope .gaps li {position:relative;padding-left:14px;font-size:9.5px;line-height:1.4;}
+.dr-scope .gaps li::before {content:"";position:absolute;left:0;top:5px;width:6px;height:6px;border-radius:2px;
+  background:var(--accent-line);border:1.5px solid var(--accent);}
+.dr-scope .gaps .gk {font-weight:700;color:var(--ink);}
+.dr-scope .risks {display:flex;flex-direction:column;gap:9px;}
+.dr-scope .risk {border:1px solid var(--line);border-radius:8px;padding:9px 11px;}
+.dr-scope .risk-h {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;}
+.dr-scope .risk-h .rt {font-size:10px;font-weight:700;line-height:1.2;}
+.dr-scope .risk p {font-size:8.8px;line-height:1.36;margin:0;color:var(--slate);}
+.dr-scope .risk p .mk {font-weight:700;color:var(--ink2);}
+.dr-scope .qs {list-style:none;margin:0;padding:0;counter-reset:q;display:flex;flex-direction:column;gap:9px;}
+.dr-scope .qs li {position:relative;padding-left:25px;font-size:9.8px;line-height:1.4;counter-increment:q;}
+.dr-scope .qs li::before {content:counter(q);position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-size:9px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;}
+.dr-scope .foot {display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;
+  border-top:1px solid var(--line);font-size:7.8px;color:var(--mute);letter-spacing:.3px;}
+.dr-scope .foot .fl {font-weight:600;text-transform:uppercase;letter-spacing:1px;}
+.dr-scope .foot .fc {color:var(--slate);}
+.dr-scope .foot .fr {font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;}
+
+
+/* ============================================================
+   ╔══════════════════════════════════════════════════════════╗
+   ║  EXTENSIONES NUEVAS · FASE 2 (todas bajo .dr-scope)        ║
+   ║  Heredan tokens del sistema. Sólo se crean clases para     ║
+   ║  estructuras que NO existían en Fase 1.                    ║
+   ╚══════════════════════════════════════════════════════════╝
+   ============================================================ */
+
+/* ── Marca de confianza: escala de 3 puntos (Alta/Media/Baja) ──
+   Estructura: <span class="conf"><i class="d on"></i><i class="d on"></i><i class="d"></i> Media</span>
+   Rellena con .on tantos puntos como nivel: 3=Alta · 2=Media · 1=Baja */
+.dr-scope .conf {display:inline-flex;align-items:center;gap:5px;font-size:7.5px;letter-spacing:.8px;
+  text-transform:uppercase;font-weight:700;color:var(--mute);white-space:nowrap;}
+.dr-scope .conf .d {width:6px;height:6px;border-radius:50%;background:var(--line2);display:inline-block;}
+.dr-scope .conf .d.on {background:var(--accent);}
+
+/* ── Badges MoSCoW (extienden el sistema .badge) ──
+   Slots: b-must · b-should · b-could · b-wont */
+.dr-scope .b-must  {color:#fff;background:var(--accent);}
+.dr-scope .b-should{color:var(--warn);background:var(--warn-bg);}
+.dr-scope .b-could {color:var(--pos);background:var(--pos-bg);}
+.dr-scope .b-wont  {color:var(--mute);background:var(--fill2);}
+
+/* ── Ficha de especificación funcional (adapta .prob) ──
+   Cabecera con ID + nombre + badge MoSCoW + confianza, descripción y
+   rejilla de 5 metadatos. 2–3 fichas por página. */
+.dr-scope .fspecs {display:flex;flex-direction:column;gap:10px;}
+.dr-scope .fspec {border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;
+  padding:11px 13px;break-inside:avoid;}
+.dr-scope .fspec-h {display:flex;align-items:center;gap:9px;}
+.dr-scope .fspec-id {font-family:'Inter',ui-monospace,monospace;font-size:8.5px;font-weight:700;color:var(--accent);
+  letter-spacing:.6px;border:1px solid var(--accent-line);background:var(--accent-soft);
+  padding:1.5px 6px;border-radius:4px;flex:none;font-variant-numeric:tabular-nums;}
+.dr-scope .fspec-h h3 {font-size:11.5px;font-weight:700;margin:0;flex:1;line-height:1.2;}
+.dr-scope .fspec-d {font-size:9.5px;line-height:1.4;margin:7px 0 9px;color:var(--slate);}
+.dr-scope .fspec-grid {display:grid;grid-template-columns:repeat(5,1fr);gap:11px;}
+.dr-scope .fspec-grid .mk {font-size:7px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);
+  font-weight:700;display:block;margin-bottom:3px;}
+.dr-scope .fspec-grid p {font-size:8.8px;line-height:1.35;margin:0;}
+
+/* ── Mapa de funcionalidades: 3 columnas (Core / Secondary / Future) ──
+   Reutiliza la rejilla .t3. Items en tarjetas + nota de decisión. */
+.dr-scope .fmap-list {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+.dr-scope .fmap-item {border:1px solid var(--line);border-radius:7px;padding:7px 9px;}
+.dr-scope .fmap-item .fi-h {display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.dr-scope .fmap-item .fi-t {font-size:9.5px;font-weight:700;line-height:1.2;}
+.dr-scope .fmap-item .fi-d {font-size:8.3px;color:var(--mute);line-height:1.35;margin-top:3px;}
+.dr-scope .note-out {margin-top:10px;font-size:8.5px;line-height:1.4;color:var(--slate);
+  background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:0 6px 6px 0;padding:8px 10px;}
+.dr-scope .note-out .mk {font-weight:700;color:var(--ink2);text-transform:uppercase;
+  letter-spacing:.6px;font-size:7.5px;display:block;margin-bottom:2px;}
+
+/* ── Matriz compacta para tablas anchas (mapping / governance) ──
+   Modificador de .matrix: más columnas, menor tamaño. */
+.dr-scope .matrix.compact {font-size:8.5px;}
+.dr-scope .matrix.compact th {font-size:7px;padding:0 7px 6px;}
+.dr-scope .matrix.compact td {padding:7px 7px;line-height:1.3;}
+.dr-scope .matrix.compact .c-idx {width:26px;font-size:10px;}
+
+/* ── Fila-grupo (cabecera de bloque dentro de una matriz) ──
+   Para clasificar el inventario por tipo de contenido. */
+.dr-scope .matrix tr.row-group td {background:var(--ink) !important;color:#fff;font-size:8px;
+  letter-spacing:1.2px;text-transform:uppercase;font-weight:700;padding:5px 12px;border-bottom:none;}
+.dr-scope .matrix tr.row-group td .cnt {float:right;color:rgba(255,255,255,.55);font-weight:600;}
+
+/* ── Indicador de calificación (auditoría de calidad) ──
+   Punto de color por criterio: ok / mid / bad. */
+.dr-scope .rate {display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line2);}
+.dr-scope .rate.ok  {background:var(--pos);}
+.dr-scope .rate.mid {background:var(--warn);}
+.dr-scope .rate.bad {background:var(--alert);}
+.dr-scope .matrix.audit th {text-align:center;}
+.dr-scope .matrix.audit th:nth-child(2) {text-align:left;}
+.dr-scope .matrix.audit td {text-align:center;}
+.dr-scope .matrix.audit td:nth-child(2) {text-align:left;}
+.dr-scope .rate-legend {display:flex;gap:18px;margin-bottom:10px;flex-wrap:wrap;align-items:center;}
+.dr-scope .rate-legend .grp {display:flex;align-items:center;gap:6px;font-size:8.5px;color:var(--slate);}
+
+/* ── Matriz MoSCoW: cuadrantes 2×2 ── */
+.dr-scope .moscow {display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:13px;flex:1;}
+.dr-scope .moscow-q {border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;
+  padding:12px 14px;display:flex;flex-direction:column;overflow:hidden;}
+.dr-scope .moscow-q.q-should{border-top-color:var(--warn);}
+.dr-scope .moscow-q.q-could {border-top-color:var(--pos);}
+.dr-scope .moscow-q.q-wont  {border-top-color:var(--mute);}
+.dr-scope .moscow-head {display:flex;align-items:baseline;justify-content:space-between;
+  margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--line);}
+.dr-scope .moscow-head h3 {font-size:13px;font-weight:800;margin:0;letter-spacing:-.2px;}
+.dr-scope .moscow-head .cnt {font-size:9px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;}
+.dr-scope .moscow-list {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;flex:1;}
+.dr-scope .moscow-list li {font-size:9px;line-height:1.35;padding-left:14px;position:relative;}
+.dr-scope .moscow-list li::before {content:"";position:absolute;left:0;top:4px;width:6px;height:6px;
+  border-radius:2px;background:var(--accent-line);border:1.5px solid var(--accent);}
+.dr-scope .moscow-list li .tag {font-size:7px;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--mute);font-weight:700;margin-left:5px;}
+
+/* ── Ficha CRS (Content Requirements Specification) ──
+   Bloque rico por sección de producto: cabecera + rejilla de 4 campos. */
+.dr-scope .crs-card {border:1px solid var(--line);border-radius:10px;padding:13px 15px;
+  break-inside:avoid;margin-bottom:11px;}
+.dr-scope .crs-card:last-child {margin-bottom:0;}
+.dr-scope .crs-h {display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);
+  padding-bottom:8px;margin-bottom:10px;}
+.dr-scope .crs-h .crs-id {font-family:'Inter',ui-monospace,monospace;font-size:8.5px;font-weight:700;
+  color:var(--accent);flex:none;}
+.dr-scope .crs-h h3 {font-size:12.5px;font-weight:800;margin:0;flex:1;letter-spacing:-.2px;}
+.dr-scope .crs-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px;}
+.dr-scope .crs-grid .f .fk {font-size:7px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);
+  font-weight:700;margin-bottom:3px;}
+.dr-scope .crs-grid .f .fv {font-size:8.8px;line-height:1.4;margin:0;}
+.dr-scope .crs-grid .span2 {grid-column:span 2;}
+
+/* ── Resumen ejecutivo: rejilla 2×2 de paneles ── */
+.dr-scope .exec-grid {display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;flex:1;}
+.dr-scope .exec-panel {background:var(--fill);border:1px solid var(--line);border-top:3px solid var(--accent);
+  border-radius:11px;padding:14px 16px;display:flex;flex-direction:column;}
+.dr-scope .exec-panel.is-hyp {border-top-color:var(--warn);}
+.dr-scope .exec-panel .ep-h {display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.dr-scope .exec-panel .ep-h h3 {font-size:11.5px;font-weight:700;margin:0;}
+.dr-scope .exec-list {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+.dr-scope .exec-list li {position:relative;padding-left:14px;font-size:9.5px;line-height:1.4;color:var(--ink2);}
+.dr-scope .exec-list li::before {content:"";position:absolute;left:0;top:5px;width:6px;height:6px;
+  border-radius:2px;background:var(--accent-line);border:1.5px solid var(--accent);}
+
+/* ── Preguntas agrupadas por dominio (3×2) ── */
+.dr-scope .qgroups {display:grid;grid-template-columns:repeat(3,1fr);gap:14px 22px;flex:1;}
+.dr-scope .q-group .qg-h {display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.dr-scope .q-group .qg-h .cnum {font-size:8px;font-weight:800;color:#fff;background:var(--accent);
+  width:17px;height:17px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none;}
+.dr-scope .q-group .qg-h h3 {font-size:10.5px;font-weight:700;margin:0;}
+
+/* ── Lista de comprobación / decisiones cerradas (cierre) ── */
+.dr-scope .checklist {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.dr-scope .checklist li {position:relative;padding-left:18px;font-size:9.5px;line-height:1.4;}
+.dr-scope .checklist li::before {content:"\2713";position:absolute;left:0;top:-1px;color:var(--pos);
+  font-weight:800;font-size:11px;}
+.dr-scope .checklist .ck {font-weight:700;color:var(--ink);}
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 1 · PORTADA   (primera página, sin divisor previo)
+     Reutiliza el sistema .cover de Fase 1.
+     Placeholders: AGENCY · CLIENT · PROJECTNAME · DOCUMENTTITLE ·
+     SUBTITLE · TEAM · DATE · YEAR · VERSION · SOLUTIONTYPE · MVPDEADLINE
+═══════════════════════════════════════════════════════════ -->
+<div class="cover page-break">
+  <div class="cover-accent-line"></div>
+  <div class="cover-noise"></div>
+  <div class="cover-grid"></div>
+  <div class="cover-big-num">S2</div>
+  <div class="cover-inner">
+    <div class="cover-label">Fase 02 · Scope (Alcance) · {{YEAR}}</div>
+    <div class="cover-title">
+      {{DOCTITLE_LINE_1}}<br>
+      <span>{{DOCTITLE_LINE_2}}</span>
+    </div>
+    <div class="cover-subtitle">{{SUBTITLE}}</div>
+    <div class="cover-chips">
+      <span class="cover-chip">{{SOLUTIONTYPE}}</span>
+      <span class="cover-chip">MVP · {{MVPDEADLINE}}</span>
+      <span class="cover-chip">Functional Specs</span>
+      <span class="cover-chip">Content Requirements</span>
+      <span class="cover-chip">CRS</span>
+    </div>
+  </div>
+  <div class="cover-footer">
+    <div class="cover-footer-left">
+      {{AGENCY}} · Cliente: {{CLIENT}}<br>
+      Proyecto: {{PROJECTNAME}} · {{TEAM}} · {{DATE}} · {{VERSION}}
+    </div>
+    <div class="cover-section-list">
+      <span class="cover-section-item">02 · Resumen ejecutivo</span>
+      <span class="cover-section-item">03 · Functional specifications</span>
+      <span class="cover-section-item">05 · Content requirements</span>
+      <span class="cover-section-item">07 · Inventario de contenidos</span>
+      <span class="cover-section-item">14 · Content Requirements Spec</span>
+      <span class="cover-section-item">15 · Cierre y siguientes pasos</span>
+    </div>
+  </div>
+  <div class="page-footer">Confidencial · {{PROJECTNAME}} {{YEAR}}</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     DIVISOR DE SECCIÓN  ·  PLANTILLA OPCIONAL Y REPETIBLE
+     Insertar entre bloques mayores si se desea (no obligatorio).
+     Placeholders: SECTION_NUM · SECTION_LABEL · SECTION_TITLE1 ·
+     SECTION_TITLE2 · SECTION_DESC · SECTION_META_L · SECTION_META_R
+═══════════════════════════════════════════════════════════ -->
+<div class="section-divider page-break">
+  <div class="divider-accent-bar"></div>
+  <div class="divider-inner">
+    <div class="divider-num">{{SECTION_NUM}}</div>
+    <div class="divider-content">
+      <div class="divider-label">{{SECTION_LABEL}}</div>
+      <div class="divider-title">{{SECTION_TITLE1}}<br><span>{{SECTION_TITLE2}}</span></div>
+      <div class="divider-desc">{{SECTION_DESC}}</div>
+    </div>
+  </div>
+  <div class="divider-footer">
+    <span>{{SECTION_META_L}}</span>
+    <span>{{SECTION_META_R}}</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     CABECERA REUTILIZABLE (.dr-scope)
+     Todas las páginas de contenido (secciones 02–15) comparten
+     este encabezado de hoja. Sólo cambian KICKER, TITLE, SUBTITLE,
+     BIGNUM y el cuerpo <section class="body">.
+     Placeholders de cabecera comunes:
+       AGENCY · CLIENT · PROJECTNAME · SECTOR · DATE
+═══════════════════════════════════════════════════════════ -->
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 2 · RESUMEN EJECUTIVO
+     Rejilla 2×2: objetivos de negocio · necesidades de usuario ·
+     restricciones detectadas · hipótesis clave a validar.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">02 · Síntesis de partida</div>
+    <h1 class="title">Resumen ejecutivo</h1>
+    <p class="subtitle">Punto de partida heredado de la Fase 1: qué busca el negocio, qué necesita el usuario, qué nos limita y qué debemos validar.</p>
+  </div>
+  <div class="bignum">02</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="exec-grid">
+    <!-- Objetivos de negocio -->
+    <div class="exec-panel">
+      <div class="ep-h"><h3>Objetivos de negocio</h3><span class="badge b-accent">Hecho</span></div>
+      <ul class="exec-list">
+        <li>{{BIZ_GOAL_01}}</li>
+        <li>{{BIZ_GOAL_02}}</li>
+        <li>{{BIZ_GOAL_03}}</li>
+      </ul>
+    </div>
+    <!-- Necesidades de usuario -->
+    <div class="exec-panel">
+      <div class="ep-h"><h3>Necesidades de usuario</h3><span class="badge b-accent">Hecho</span></div>
+      <ul class="exec-list">
+        <li>{{USER_NEED_01}}</li>
+        <li>{{USER_NEED_02}}</li>
+        <li>{{USER_NEED_03}}</li>
+      </ul>
+    </div>
+    <!-- Restricciones -->
+    <div class="exec-panel">
+      <div class="ep-h"><h3>Restricciones detectadas</h3><span class="badge b-warn">Restricción</span></div>
+      <ul class="exec-list">
+        <li>{{CONSTRAINT_01}}</li>
+        <li>{{CONSTRAINT_02}}</li>
+        <li>{{CONSTRAINT_03}}</li>
+      </ul>
+    </div>
+    <!-- Hipótesis clave -->
+    <div class="exec-panel is-hyp">
+      <div class="ep-h"><h3>Hipótesis clave a validar</h3><span class="badge b-warn">Hipótesis</span></div>
+      <ul class="exec-list">
+        <li>{{HYPOTHESIS_01}}</li>
+        <li>{{HYPOTHESIS_02}}</li>
+        <li>{{HYPOTHESIS_03}}</li>
+      </ul>
+    </div>
+  </div>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Basado en el informe de Fase 1 · pendiente de validación con el cliente</span>
+  <span class="fr">Resumen ejecutivo · 2 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 3 · FUNCTIONAL SPECIFICATIONS
+     Fichas .fspec (2–3 por página). Repetir páginas con el mismo
+     patrón hasta cubrir todas las funcionalidades.
+     Cada ficha: ID · Nombre · MoSCoW · Confianza · Descripción ·
+     Problema · Usuario · Objetivo de negocio · Complejidad · Dependencias.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">03 · Qué debe hacer la solución</div>
+    <h1 class="title">Functional specifications</h1>
+    <p class="subtitle">Cada funcionalidad con su trazabilidad a un objetivo de negocio o necesidad de usuario, prioridad MoSCoW y nivel de confianza.</p>
+  </div>
+  <div class="bignum">03</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="legend">
+    <div class="grp"><span class="lab">Prioridad</span>
+      <span class="badge b-must">Must</span><span class="badge b-should">Should</span>
+      <span class="badge b-could">Could</span><span class="badge b-wont">Won't</span></div>
+    <div class="grp"><span class="lab">Confianza</span>
+      <span class="conf"><i class="d on"></i><i class="d on"></i><i class="d on"></i> Alta</span>
+      <span class="conf"><i class="d on"></i><i class="d on"></i><i class="d"></i> Media</span>
+      <span class="conf"><i class="d on"></i><i class="d"></i><i class="d"></i> Baja</span></div>
+  </div>
+  <div class="fspecs">
+    <!-- BLOQUE REPETIBLE: duplicar <article class="fspec"> (recomendado 2–3 por hoja) -->
+    <article class="fspec">
+      <div class="fspec-h">
+        <span class="fspec-id">{{FS_ID}}</span>
+        <h3>{{FS_NAME}}</h3>
+        <span class="badge b-must">{{FS_PRIORITY}}</span>
+        <span class="conf"><i class="d on"></i><i class="d on"></i><i class="d"></i> {{FS_CONF}}</span>
+      </div>
+      <p class="fspec-d">{{FS_DESCRIPTION}}</p>
+      <div class="fspec-grid">
+        <div><span class="mk">Problema que resuelve</span><p>{{FS_PROBLEM}}</p></div>
+        <div><span class="mk">Usuario afectado</span><p>{{FS_USER}}</p></div>
+        <div><span class="mk">Objetivo de negocio</span><p>{{FS_BIZGOAL}}</p></div>
+        <div><span class="mk">Complejidad</span><p>{{FS_COMPLEXITY}}</p></div>
+        <div><span class="mk">Dependencias</span><p>{{FS_DEPENDENCIES}}</p></div>
+      </div>
+    </article>
+    <article class="fspec">
+      <div class="fspec-h">
+        <span class="fspec-id">{{FS_ID}}</span>
+        <h3>{{FS_NAME}}</h3>
+        <span class="badge b-should">{{FS_PRIORITY}}</span>
+        <span class="conf"><i class="d on"></i><i class="d on"></i><i class="d on"></i> {{FS_CONF}}</span>
+      </div>
+      <p class="fspec-d">{{FS_DESCRIPTION}}</p>
+      <div class="fspec-grid">
+        <div><span class="mk">Problema que resuelve</span><p>{{FS_PROBLEM}}</p></div>
+        <div><span class="mk">Usuario afectado</span><p>{{FS_USER}}</p></div>
+        <div><span class="mk">Objetivo de negocio</span><p>{{FS_BIZGOAL}}</p></div>
+        <div><span class="mk">Complejidad</span><p>{{FS_COMPLEXITY}}</p></div>
+        <div><span class="mk">Dependencias</span><p>{{FS_DEPENDENCIES}}</p></div>
+      </div>
+    </article>
+    <article class="fspec">
+      <div class="fspec-h">
+        <span class="fspec-id">{{FS_ID}}</span>
+        <h3>{{FS_NAME}}</h3>
+        <span class="badge b-could">{{FS_PRIORITY}}</span>
+        <span class="conf"><i class="d on"></i><i class="d"></i><i class="d"></i> {{FS_CONF}}</span>
+      </div>
+      <p class="fspec-d">{{FS_DESCRIPTION}}</p>
+      <div class="fspec-grid">
+        <div><span class="mk">Problema que resuelve</span><p>{{FS_PROBLEM}}</p></div>
+        <div><span class="mk">Usuario afectado</span><p>{{FS_USER}}</p></div>
+        <div><span class="mk">Objetivo de negocio</span><p>{{FS_BIZGOAL}}</p></div>
+        <div><span class="mk">Complejidad</span><p>{{FS_COMPLEXITY}}</p></div>
+        <div><span class="mk">Dependencias</span><p>{{FS_DEPENDENCIES}}</p></div>
+      </div>
+    </article>
+  </div>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Toda funcionalidad enlaza con un objetivo de negocio o necesidad de usuario del informe</span>
+  <span class="fr">Functional specifications · 3 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 4 · MAPA DE FUNCIONALIDADES
+     3 columnas: Core · Secondary · Future Opportunities (.t3).
+     Nota de decisión cuando algo queda fuera del MVP (.note-out).
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">MVP</div><div class="meta-v">{{MVPDEADLINE}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">04 · Priorización por horizonte</div>
+    <h1 class="title">Mapa de funcionalidades</h1>
+    <p class="subtitle">Qué entra en el MVP, qué es secundario y qué se aparca como oportunidad futura, según el plazo de {{MVPDEADLINE}}.</p>
+  </div>
+  <div class="bignum">04</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="t3">
+    <!-- Core -->
+    <div class="col">
+      <div class="col-h"><span class="cnum">A</span><h2>Core features</h2></div>
+      <p class="col-note">Imprescindibles para que el MVP funcione y cumpla su objetivo.</p>
+      <ul class="fmap-list">
+        <!-- BLOQUE REPETIBLE -->
+        <li class="fmap-item"><div class="fi-h"><span class="fi-t">{{FEAT_NAME}}</span><span class="badge b-must">Must</span></div><p class="fi-d">{{FEAT_DESC}}</p></li>
+        <li class="fmap-item"><div class="fi-h"><span class="fi-t">{{FEAT_NAME}}</span><span class="badge b-must">Must</span></div><p class="fi-d">{{FEAT_DESC}}</p></li>
+        <li class="fmap-item"><div class="fi-h"><span class="fi-t">{{FEAT_NAME}}</span><span class="badge b-must">Must</span></div><p class="fi-d">{{FEAT_DESC}}</p></li>
+      </ul>
+    </div>
+    <!-- Secondary -->
+    <div class="col">
+      <div class="col-h"><span class="cnum">B</span><h2>Secondary features</h2></div>
+      <p class="col-note">Aportan valor pero no bloquean el lanzamiento del MVP.</p>
+      <ul class="fmap-list">
+        <li class="fmap-item"><div class="fi-h"><span class="fi-t">{{FEAT_NAME}}</span><span class="badge b-should">Should</span></div><p class="fi-d">{{FEAT_DESC}}</p></li>
+        <li class="fmap-item"><div class="fi-h"><span class="fi-t">{{FEAT_NAME}}</span><span class="badge b-could">Could</span></div><p class="fi-d">{{FEAT_DESC}}</p></li>
+      </ul>
+    </div>
+    <!-- Future -->
+    <div class="col">
+      <div class="col-h"><span class="cnum">C</span><h2>Future opportunities</h2></div>
+      <p class="col-note">Fuera del alcance actual; se reevalúan tras el MVP.</p>
+      <ul class="fmap-list">
+        <li class="fmap-item"><div class="fi-h"><span class="fi-t">{{FEAT_NAME}}</span><span class="badge b-wont">Won't</span></div><p class="fi-d">{{FEAT_DESC}}</p></li>
+        <li class="fmap-item"><div class="fi-h"><span class="fi-t">{{FEAT_NAME}}</span><span class="badge b-wont">Won't</span></div><p class="fi-d">{{FEAT_DESC}}</p></li>
+      </ul>
+      <div class="note-out"><span class="mk">Nota de decisión</span>{{OUT_OF_SCOPE_NOTE}}</div>
+    </div>
+  </div>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Lo que no cabe en el horizonte MVP pasa a oportunidades futuras</span>
+  <span class="fr">Mapa de funcionalidades · 4 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 5 · CONTENT REQUIREMENTS
+     Tabla .matrix por sección de producto: Sección · Tipo ·
+     Objetivo · Formato · Responsable · Frecuencia · Confianza.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">05 · Qué contenidos necesita el producto</div>
+    <h1 class="title">Content requirements</h1>
+    <p class="subtitle">Para cada sección del producto: el tipo de contenido que necesita, su objetivo, formato, responsable y cadencia de actualización.</p>
+  </div>
+  <div class="bignum">05</div>
+</div>
+<div class="rule"></div><section class="body">
+  <table class="matrix compact">
+    <thead>
+      <tr>
+        <th>Sección</th>
+        <th>Tipo de contenido</th>
+        <th>Objetivo</th>
+        <th>Formato</th>
+        <th>Responsable</th>
+        <th>Frecuencia</th>
+        <th>Confianza</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BLOQUE REPETIBLE: una fila por sección de producto -->
+      <tr>
+        <td><b>{{CR_SECTION}}</b></td>
+        <td>{{CR_TYPE}}</td>
+        <td>{{CR_GOAL}}</td>
+        <td>{{CR_FORMAT}}</td>
+        <td>{{CR_OWNER}}</td>
+        <td>{{CR_FREQUENCY}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d on"></i><i class="d"></i> {{CR_CONF}}</span></td>
+      </tr>
+      <tr>
+        <td><b>{{CR_SECTION}}</b></td>
+        <td>{{CR_TYPE}}</td>
+        <td>{{CR_GOAL}}</td>
+        <td>{{CR_FORMAT}}</td>
+        <td>{{CR_OWNER}}</td>
+        <td>{{CR_FREQUENCY}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d on"></i><i class="d on"></i> {{CR_CONF}}</span></td>
+      </tr>
+      <tr>
+        <td><b>{{CR_SECTION}}</b></td>
+        <td>{{CR_TYPE}}</td>
+        <td>{{CR_GOAL}}</td>
+        <td>{{CR_FORMAT}}</td>
+        <td>{{CR_OWNER}}</td>
+        <td>{{CR_FREQUENCY}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d"></i><i class="d"></i> {{CR_CONF}}</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="tfoot-note">Cada requisito de contenido responde a un objetivo de negocio o necesidad de usuario del informe de Fase 1.</p>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Los responsables y frecuencias no confirmados se registran como hipótesis</span>
+  <span class="fr">Content requirements · 5 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 6 · CONTENT MAPPING MATRIX
+     Matriz ancha .matrix.compact: ID · Contenido · Ubicación ·
+     Usuario · Objetivo negocio · Necesidad usuario · Acción ·
+     Prioridad · Dependencia.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">06 · Trazabilidad contenido ↔ valor</div>
+    <h1 class="title">Content mapping matrix</h1>
+    <p class="subtitle">Cada contenido vinculado a su ubicación, usuario principal, objetivo de negocio, necesidad, acción esperada y dependencias.</p>
+  </div>
+  <div class="bignum">06</div>
+</div>
+<div class="rule"></div><section class="body">
+  <table class="matrix compact">
+    <thead>
+      <tr>
+        <th class="c-idx">#</th>
+        <th>Contenido</th>
+        <th>Ubicación</th>
+        <th>Usuario principal</th>
+        <th>Objetivo de negocio</th>
+        <th>Necesidad de usuario</th>
+        <th>Acción esperada</th>
+        <th>Prioridad</th>
+        <th>Dependencia</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BLOQUE REPETIBLE: una fila por contenido -->
+      <tr>
+        <td class="c-idx">{{CM_ID}}</td>
+        <td><b>{{CM_CONTENT}}</b></td>
+        <td>{{CM_LOCATION}}</td>
+        <td>{{CM_USER}}</td>
+        <td>{{CM_BIZGOAL}}</td>
+        <td>{{CM_USERNEED}}</td>
+        <td>{{CM_ACTION}}</td>
+        <td><span class="badge b-must">{{CM_PRIORITY}}</span></td>
+        <td>{{CM_DEPENDENCY}}</td>
+      </tr>
+      <tr>
+        <td class="c-idx">{{CM_ID}}</td>
+        <td><b>{{CM_CONTENT}}</b></td>
+        <td>{{CM_LOCATION}}</td>
+        <td>{{CM_USER}}</td>
+        <td>{{CM_BIZGOAL}}</td>
+        <td>{{CM_USERNEED}}</td>
+        <td>{{CM_ACTION}}</td>
+        <td><span class="badge b-should">{{CM_PRIORITY}}</span></td>
+        <td>{{CM_DEPENDENCY}}</td>
+      </tr>
+      <tr>
+        <td class="c-idx">{{CM_ID}}</td>
+        <td><b>{{CM_CONTENT}}</b></td>
+        <td>{{CM_LOCATION}}</td>
+        <td>{{CM_USER}}</td>
+        <td>{{CM_BIZGOAL}}</td>
+        <td>{{CM_USERNEED}}</td>
+        <td>{{CM_ACTION}}</td>
+        <td><span class="badge b-could">{{CM_PRIORITY}}</span></td>
+        <td>{{CM_DEPENDENCY}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="tfoot-note">Ningún contenido se incluye sin un usuario, una ubicación y una acción esperada definidos.</p>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Trazabilidad directa al informe de Fase 1</span>
+  <span class="fr">Content mapping matrix · 6 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 7 · INVENTARIO ESTRATÉGICO DE CONTENIDOS
+     Matriz agrupada por tipo (fila .row-group como cabecera):
+     Textos · Imágenes · Vídeos · Descargables · Formularios ·
+     Datos dinámicos · Integraciones externas.
+     Columnas: Contenido · Criticidad · Fuente en el informe · Confianza.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">07 · Qué activos hay que producir</div>
+    <h1 class="title">Inventario estratégico de contenidos</h1>
+    <p class="subtitle">Todos los contenidos clasificados por tipo, con su criticidad para el MVP y su fuente en el informe de Fase 1.</p>
+  </div>
+  <div class="bignum">07</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="legend">
+    <div class="grp"><span class="lab">Criticidad</span>
+      <span class="badge b-alert">Crítico</span><span class="badge b-warn">Relevante</span><span class="badge b-pos">Opcional</span></div>
+  </div>
+  <table class="matrix compact">
+    <thead>
+      <tr>
+        <th style="width:34%">Contenido</th>
+        <th style="width:18%">Criticidad</th>
+        <th style="width:34%">Fuente en el informe</th>
+        <th style="width:14%">Confianza</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- GRUPO REPETIBLE: cabecera .row-group + sus filas. Tipos sugeridos:
+           Textos · Imágenes · Vídeos · Recursos descargables · Formularios ·
+           Datos dinámicos · Integraciones externas -->
+      <tr class="row-group"><td colspan="4">{{INV_TYPE}} <span class="cnt">{{INV_TYPE_COUNT}}</span></td></tr>
+      <tr>
+        <td><b>{{INV_ITEM}}</b></td>
+        <td><span class="badge b-alert">{{INV_CRITICALITY}}</span></td>
+        <td>{{INV_SOURCE}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d on"></i><i class="d on"></i> {{INV_CONF}}</span></td>
+      </tr>
+      <tr>
+        <td><b>{{INV_ITEM}}</b></td>
+        <td><span class="badge b-warn">{{INV_CRITICALITY}}</span></td>
+        <td>{{INV_SOURCE}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d on"></i><i class="d"></i> {{INV_CONF}}</span></td>
+      </tr>
+
+      <tr class="row-group"><td colspan="4">{{INV_TYPE}} <span class="cnt">{{INV_TYPE_COUNT}}</span></td></tr>
+      <tr>
+        <td><b>{{INV_ITEM}}</b></td>
+        <td><span class="badge b-warn">{{INV_CRITICALITY}}</span></td>
+        <td>{{INV_SOURCE}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d on"></i><i class="d"></i> {{INV_CONF}}</span></td>
+      </tr>
+      <tr>
+        <td><b>{{INV_ITEM}}</b></td>
+        <td><span class="badge b-pos">{{INV_CRITICALITY}}</span></td>
+        <td>{{INV_SOURCE}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d"></i><i class="d"></i> {{INV_CONF}}</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Cada activo indica si su origen es un hecho del informe o una hipótesis</span>
+  <span class="fr">Inventario de contenidos · 7 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 8 · CONTENT GOVERNANCE MATRIX
+     Matriz ancha .matrix.compact: Contenido · Crea · Aprueba ·
+     Actualiza · Frecuencia revisión · Riesgo si no se actualiza ·
+     Dependencia legal · Confianza.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">08 · Quién gestiona cada contenido</div>
+    <h1 class="title">Content governance matrix</h1>
+    <p class="subtitle">Responsables de crear, aprobar y mantener cada contenido, con su cadencia de revisión y el riesgo de no actualizarlo.</p>
+  </div>
+  <div class="bignum">08</div>
+</div>
+<div class="rule"></div><section class="body">
+  <table class="matrix compact">
+    <thead>
+      <tr>
+        <th>Contenido</th>
+        <th>Crea</th>
+        <th>Aprueba</th>
+        <th>Actualiza</th>
+        <th>Frec. revisión</th>
+        <th>Riesgo si no se actualiza</th>
+        <th>Dependencia legal</th>
+        <th>Confianza</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BLOQUE REPETIBLE: una fila por contenido -->
+      <tr>
+        <td><b>{{GOV_CONTENT}}</b></td>
+        <td>{{GOV_CREATOR}}</td>
+        <td>{{GOV_APPROVER}}</td>
+        <td>{{GOV_UPDATER}}</td>
+        <td>{{GOV_FREQUENCY}}</td>
+        <td><span class="badge b-alert">{{GOV_RISK}}</span></td>
+        <td>{{GOV_LEGAL}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d on"></i><i class="d"></i> {{GOV_CONF}}</span></td>
+      </tr>
+      <tr>
+        <td><b>{{GOV_CONTENT}}</b></td>
+        <td>{{GOV_CREATOR}}</td>
+        <td>{{GOV_APPROVER}}</td>
+        <td>{{GOV_UPDATER}}</td>
+        <td>{{GOV_FREQUENCY}}</td>
+        <td><span class="badge b-warn">{{GOV_RISK}}</span></td>
+        <td>{{GOV_LEGAL}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d on"></i><i class="d on"></i> {{GOV_CONF}}</span></td>
+      </tr>
+      <tr>
+        <td><b>{{GOV_CONTENT}}</b></td>
+        <td>{{GOV_CREATOR}}</td>
+        <td>{{GOV_APPROVER}}</td>
+        <td>{{GOV_UPDATER}}</td>
+        <td>{{GOV_FREQUENCY}}</td>
+        <td><span class="badge b-pos">{{GOV_RISK}}</span></td>
+        <td>{{GOV_LEGAL}}</td>
+        <td><span class="conf"><i class="d on"></i><i class="d"></i><i class="d"></i> {{GOV_CONF}}</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="tfoot-note">Las dependencias legales o regulatorias sin confirmar se trasladan a Preguntas para el cliente.</p>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Roles propuestos a partir del informe · pendientes de validación</span>
+  <span class="fr">Content governance · 8 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 9 · AUDITORÍA DE CALIDAD DE CONTENIDOS
+     Matriz .matrix.audit con punto de calificación (.rate) por
+     criterio: Claridad · Relevancia · Completitud · Actualización ·
+     Consistencia · Riesgo de abandono. Veredicto: Apto / Mejora / Crítico.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">09 · Estado de los contenidos existentes</div>
+    <h1 class="title">Auditoría de calidad de contenidos</h1>
+    <p class="subtitle">Evaluación de cada contenido por seis criterios y veredicto sobre si está listo, requiere mejora o es crítico.</p>
+  </div>
+  <div class="bignum">09</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="rate-legend">
+    <div class="grp"><span class="rate ok"></span> Adecuado</div>
+    <div class="grp"><span class="rate mid"></span> Mejorable</div>
+    <div class="grp"><span class="rate bad"></span> Deficiente</div>
+    <div class="grp" style="margin-left:auto"><span class="lab">Veredicto</span>
+      <span class="badge b-pos">Apto</span><span class="badge b-warn">Requiere mejora</span><span class="badge b-alert">Crítico</span></div>
+  </div>
+  <table class="matrix audit compact">
+    <thead>
+      <tr>
+        <th class="c-idx">#</th>
+        <th>Contenido</th>
+        <th>Claridad</th>
+        <th>Relevancia</th>
+        <th>Completitud</th>
+        <th>Actualización</th>
+        <th>Consistencia</th>
+        <th>Riesgo abandono</th>
+        <th>Veredicto</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BLOQUE REPETIBLE: por contenido. Sustituir clase del .rate: ok / mid / bad -->
+      <tr>
+        <td class="c-idx">{{AUD_ID}}</td>
+        <td style="text-align:left"><b>{{AUD_CONTENT}}</b></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate mid"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate mid"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="badge b-warn">{{AUD_VERDICT}}</span></td>
+      </tr>
+      <tr>
+        <td class="c-idx">{{AUD_ID}}</td>
+        <td style="text-align:left"><b>{{AUD_CONTENT}}</b></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="rate ok"></span></td>
+        <td><span class="badge b-pos">{{AUD_VERDICT}}</span></td>
+      </tr>
+      <tr>
+        <td class="c-idx">{{AUD_ID}}</td>
+        <td style="text-align:left"><b>{{AUD_CONTENT}}</b></td>
+        <td><span class="rate bad"></span></td>
+        <td><span class="rate mid"></span></td>
+        <td><span class="rate bad"></span></td>
+        <td><span class="rate bad"></span></td>
+        <td><span class="rate mid"></span></td>
+        <td><span class="rate bad"></span></td>
+        <td><span class="badge b-alert">{{AUD_VERDICT}}</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="tfoot-note">Si no hay contenido previo que auditar, registrar el activo como inexistente y trasladarlo a Supuestos.</p>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Auditoría sobre lo observable · sin acceso a backend ni analítica del cliente</span>
+  <span class="fr">Auditoría de calidad · 9 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 10 · MATRIZ MoSCoW
+     Cuadrantes 2×2 (.moscow): Must · Should · Could · Won't.
+     Etiquetar cada item con [F] funcional o [C] contenido (.tag).
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">MVP</div><div class="meta-v">{{MVPDEADLINE}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">10 · Priorización consolidada</div>
+    <h1 class="title">Matriz MoSCoW</h1>
+    <p class="subtitle">Requisitos funcionales y de contenido priorizados de forma coherente con el mapa de funcionalidades. [F] funcional · [C] contenido.</p>
+  </div>
+  <div class="bignum">10</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="moscow">
+    <!-- Must Have -->
+    <div class="moscow-q q-must">
+      <div class="moscow-head"><h3>Must have</h3><span class="cnt">{{MOSCOW_MUST_COUNT}}</span></div>
+      <ul class="moscow-list">
+        <li>{{MOSCOW_ITEM}} <span class="tag">[F]</span></li>
+        <li>{{MOSCOW_ITEM}} <span class="tag">[C]</span></li>
+        <li>{{MOSCOW_ITEM}} <span class="tag">[F]</span></li>
+      </ul>
+    </div>
+    <!-- Should Have -->
+    <div class="moscow-q q-should">
+      <div class="moscow-head"><h3>Should have</h3><span class="cnt">{{MOSCOW_SHOULD_COUNT}}</span></div>
+      <ul class="moscow-list">
+        <li>{{MOSCOW_ITEM}} <span class="tag">[C]</span></li>
+        <li>{{MOSCOW_ITEM}} <span class="tag">[F]</span></li>
+      </ul>
+    </div>
+    <!-- Could Have -->
+    <div class="moscow-q q-could">
+      <div class="moscow-head"><h3>Could have</h3><span class="cnt">{{MOSCOW_COULD_COUNT}}</span></div>
+      <ul class="moscow-list">
+        <li>{{MOSCOW_ITEM}} <span class="tag">[F]</span></li>
+        <li>{{MOSCOW_ITEM}} <span class="tag">[C]</span></li>
+      </ul>
+    </div>
+    <!-- Won't Have (por ahora) -->
+    <div class="moscow-q q-wont">
+      <div class="moscow-head"><h3>Won't have <span style="font-weight:600;font-size:9px;color:var(--mute)">· por ahora</span></h3><span class="cnt">{{MOSCOW_WONT_COUNT}}</span></div>
+      <ul class="moscow-list">
+        <li>{{MOSCOW_ITEM}} <span class="tag">[F]</span></li>
+        <li>{{MOSCOW_ITEM}} <span class="tag">[C]</span></li>
+      </ul>
+    </div>
+  </div>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Won't have no significa descartado: se reevalúa tras el MVP</span>
+  <span class="fr">Matriz MoSCoW · 10 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 11 · SUPUESTOS Y DATOS FALTANTES
+     Lista .gaps (datos no verificables · supuestos · validación).
+     Badge de naturaleza: Hipótesis / Dato faltante.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">11 · Lo que asumimos y lo que falta</div>
+    <h1 class="title">Supuestos y datos faltantes</h1>
+    <p class="subtitle">Separamos hechos de inferencias: qué hemos supuesto, qué no se puede verificar con el informe y qué exige validación.</p>
+  </div>
+  <div class="bignum">11</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="t1">
+    <!-- Supuestos asumidos -->
+    <div class="panel tall">
+      <div class="sec-h"><h2>Supuestos asumidos</h2><span class="note">Inferencias razonables tomadas para avanzar.</span></div>
+      <ul class="gaps" style="margin-top:6px">
+        <li><span class="gk">{{ASSUMPTION_TITLE}}.</span> <span class="hint">{{ASSUMPTION_DESC}}</span></li>
+        <li><span class="gk">{{ASSUMPTION_TITLE}}.</span> <span class="hint">{{ASSUMPTION_DESC}}</span></li>
+        <li><span class="gk">{{ASSUMPTION_TITLE}}.</span> <span class="hint">{{ASSUMPTION_DESC}}</span></li>
+      </ul>
+    </div>
+    <!-- Datos faltantes -->
+    <div>
+      <div class="sec-h"><h2>Datos faltantes a validar</h2><span class="note">No verificables sin información del cliente.</span></div>
+      <div class="probs">
+        <!-- BLOQUE REPETIBLE -->
+        <article class="prob">
+          <div class="prob-h"><span class="idx">01</span><h3>{{MISSING_TITLE}}</h3><span class="badge b-warn">Dato faltante</span></div>
+          <p class="prob-d hint">{{MISSING_DESC}}</p>
+          <div class="prob-grid">
+            <div><span class="mk">Impacto si no se resuelve</span><p class="hint">{{MISSING_IMPACT}}</p></div>
+            <div><span class="mk">Pregunta asociada</span><p class="hint">{{MISSING_QUESTION_REF}}</p></div>
+          </div>
+        </article>
+        <article class="prob">
+          <div class="prob-h"><span class="idx">02</span><h3>{{MISSING_TITLE}}</h3><span class="badge b-warn">Dato faltante</span></div>
+          <p class="prob-d hint">{{MISSING_DESC}}</p>
+          <div class="prob-grid">
+            <div><span class="mk">Impacto si no se resuelve</span><p class="hint">{{MISSING_IMPACT}}</p></div>
+            <div><span class="mk">Pregunta asociada</span><p class="hint">{{MISSING_QUESTION_REF}}</p></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Cada dato faltante genera una pregunta para el cliente en la sección 13</span>
+  <span class="fr">Supuestos y datos faltantes · 11 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 12 · RIESGOS Y LIMITACIONES
+     Dos columnas de .risk: requisitos ambiguos + dependencias
+     críticas · riesgos operativos + riesgos técnicos.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">12 · Qué puede comprometer el alcance</div>
+    <h1 class="title">Riesgos y limitaciones</h1>
+    <p class="subtitle">Requisitos ambiguos, dependencias críticas y riesgos operativos y técnicos, cada uno con su mitigación.</p>
+  </div>
+  <div class="bignum">12</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="legend">
+    <div class="grp"><span class="lab">Severidad</span>
+      <span class="badge b-alert">Alta</span><span class="badge b-warn">Media</span><span class="badge b-pos">Baja</span></div>
+  </div>
+  <div class="t1" style="grid-template-columns:1fr 1fr">
+    <!-- Columna izquierda -->
+    <div>
+      <div class="sec-h"><h2>Alcance y dependencias</h2></div>
+      <div class="risks" style="margin-top:6px">
+        <div class="risk">
+          <div class="risk-h"><span class="rt">{{RISK_TITLE}}</span><span class="badge b-alert">{{RISK_SEVERITY}}</span></div>
+          <p><span class="mk">Tipo:</span> <span class="hint">Requisito ambiguo</span></p>
+          <p><span class="mk">Mitigación:</span> <span class="hint">{{RISK_MITIGATION}}</span></p>
+        </div>
+        <div class="risk">
+          <div class="risk-h"><span class="rt">{{RISK_TITLE}}</span><span class="badge b-warn">{{RISK_SEVERITY}}</span></div>
+          <p><span class="mk">Tipo:</span> <span class="hint">Dependencia crítica</span></p>
+          <p><span class="mk">Mitigación:</span> <span class="hint">{{RISK_MITIGATION}}</span></p>
+        </div>
+      </div>
+    </div>
+    <!-- Columna derecha -->
+    <div>
+      <div class="sec-h"><h2>Operación y técnica</h2></div>
+      <div class="risks" style="margin-top:6px">
+        <div class="risk">
+          <div class="risk-h"><span class="rt">{{RISK_TITLE}}</span><span class="badge b-warn">{{RISK_SEVERITY}}</span></div>
+          <p><span class="mk">Tipo:</span> <span class="hint">Riesgo operativo</span></p>
+          <p><span class="mk">Mitigación:</span> <span class="hint">{{RISK_MITIGATION}}</span></p>
+        </div>
+        <div class="risk">
+          <div class="risk-h"><span class="rt">{{RISK_TITLE}}</span><span class="badge b-pos">{{RISK_SEVERITY}}</span></div>
+          <p><span class="mk">Tipo:</span> <span class="hint">Riesgo técnico</span></p>
+          <p><span class="mk">Mitigación:</span> <span class="hint">{{RISK_MITIGATION}}</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Riesgos derivados del análisis · no son afirmaciones sobre el cliente</span>
+  <span class="fr">Riesgos y limitaciones · 12 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 13 · PREGUNTAS PARA EL CLIENTE
+     6 grupos (.qgroups): Negocio · Usuarios · Tecnología ·
+     Contenidos · Operaciones · Restricciones.
+     Sólo preguntas cuya respuesta cambie alcance o priorización.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">13 · Qué desbloquear antes de continuar</div>
+    <h1 class="title">Preguntas para el cliente</h1>
+    <p class="subtitle">Sólo las preguntas cuya respuesta cambia el alcance o la priorización, agrupadas por dominio de decisión.</p>
+  </div>
+  <div class="bignum">13</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="qgroups">
+    <!-- BLOQUE REPETIBLE por grupo (negocio, usuarios, tecnología, contenidos, operaciones, restricciones) -->
+    <div class="q-group">
+      <div class="qg-h"><span class="cnum">A</span><h3>Negocio</h3></div>
+      <ol class="qs">
+        <li class="hint">{{Q_BUSINESS}}</li>
+        <li class="hint">{{Q_BUSINESS}}</li>
+      </ol>
+    </div>
+    <div class="q-group">
+      <div class="qg-h"><span class="cnum">B</span><h3>Usuarios</h3></div>
+      <ol class="qs">
+        <li class="hint">{{Q_USERS}}</li>
+        <li class="hint">{{Q_USERS}}</li>
+      </ol>
+    </div>
+    <div class="q-group">
+      <div class="qg-h"><span class="cnum">C</span><h3>Tecnología</h3></div>
+      <ol class="qs">
+        <li class="hint">{{Q_TECH}}</li>
+        <li class="hint">{{Q_TECH}}</li>
+      </ol>
+    </div>
+    <div class="q-group">
+      <div class="qg-h"><span class="cnum">D</span><h3>Contenidos</h3></div>
+      <ol class="qs">
+        <li class="hint">{{Q_CONTENT}}</li>
+        <li class="hint">{{Q_CONTENT}}</li>
+      </ol>
+    </div>
+    <div class="q-group">
+      <div class="qg-h"><span class="cnum">E</span><h3>Operaciones</h3></div>
+      <ol class="qs">
+        <li class="hint">{{Q_OPS}}</li>
+        <li class="hint">{{Q_OPS}}</li>
+      </ol>
+    </div>
+    <div class="q-group">
+      <div class="qg-h"><span class="cnum">F</span><h3>Restricciones</h3></div>
+      <ol class="qs">
+        <li class="hint">{{Q_CONSTRAINTS}}</li>
+        <li class="hint">{{Q_CONSTRAINTS}}</li>
+      </ol>
+    </div>
+  </div>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">Cada pregunta enlaza con un supuesto, riesgo o decisión de priorización</span>
+  <span class="fr">Preguntas para el cliente · 13 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 14 · CONTENT REQUIREMENTS SPECIFICATION (CRS)
+     Ficha .crs-card por sección de producto (recomendado 2 por hoja;
+     repetir páginas). Campos: Objetivo · Contenidos requeridos ·
+     Prioridad · Dependencias · Reglas de negocio · Responsable ·
+     Métricas de éxito · Riesgos · Preguntas pendientes.
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Sector</div><div class="meta-v">{{SECTOR}}</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">14 · Especificación lista para Estructura</div>
+    <h1 class="title">Content Requirements Specification</h1>
+    <p class="subtitle">Ficha consolidada por sección de producto: el documento que alimenta directamente la siguiente fase (Estructura).</p>
+  </div>
+  <div class="bignum">14</div>
+</div>
+<div class="rule"></div><section class="body">
+  <!-- BLOQUE REPETIBLE: duplicar <article class="crs-card"> (recomendado 2 por hoja) -->
+  <article class="crs-card">
+    <div class="crs-h"><span class="crs-id">{{CRS_ID}}</span><h3>{{CRS_SECTION}}</h3><span class="badge b-must">{{CRS_PRIORITY}}</span></div>
+    <div class="crs-grid">
+      <div class="f span2"><div class="fk">Objetivo</div><p class="fv">{{CRS_GOAL}}</p></div>
+      <div class="f span2"><div class="fk">Contenidos requeridos</div><p class="fv">{{CRS_CONTENTS}}</p></div>
+      <div class="f"><div class="fk">Dependencias</div><p class="fv">{{CRS_DEPENDENCIES}}</p></div>
+      <div class="f"><div class="fk">Reglas de negocio</div><p class="fv">{{CRS_RULES}}</p></div>
+      <div class="f"><div class="fk">Responsable</div><p class="fv">{{CRS_OWNER}}</p></div>
+      <div class="f"><div class="fk">Métricas de éxito</div><p class="fv">{{CRS_METRICS}}</p></div>
+      <div class="f span2"><div class="fk">Riesgos asociados</div><p class="fv">{{CRS_RISKS}}</p></div>
+      <div class="f span2"><div class="fk">Preguntas pendientes</div><p class="fv">{{CRS_QUESTIONS}}</p></div>
+    </div>
+  </article>
+  <article class="crs-card">
+    <div class="crs-h"><span class="crs-id">{{CRS_ID}}</span><h3>{{CRS_SECTION}}</h3><span class="badge b-should">{{CRS_PRIORITY}}</span></div>
+    <div class="crs-grid">
+      <div class="f span2"><div class="fk">Objetivo</div><p class="fv">{{CRS_GOAL}}</p></div>
+      <div class="f span2"><div class="fk">Contenidos requeridos</div><p class="fv">{{CRS_CONTENTS}}</p></div>
+      <div class="f"><div class="fk">Dependencias</div><p class="fv">{{CRS_DEPENDENCIES}}</p></div>
+      <div class="f"><div class="fk">Reglas de negocio</div><p class="fv">{{CRS_RULES}}</p></div>
+      <div class="f"><div class="fk">Responsable</div><p class="fv">{{CRS_OWNER}}</p></div>
+      <div class="f"><div class="fk">Métricas de éxito</div><p class="fv">{{CRS_METRICS}}</p></div>
+      <div class="f span2"><div class="fk">Riesgos asociados</div><p class="fv">{{CRS_RISKS}}</p></div>
+      <div class="f span2"><div class="fk">Preguntas pendientes</div><p class="fv">{{CRS_QUESTIONS}}</p></div>
+    </div>
+  </article>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">El CRS es coherente con las secciones 03–10 · entrada de la Fase 3 (Estructura)</span>
+  <span class="fr">Content Requirements Spec · 14 / 15</span>
+</footer></main>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SECCIÓN 15 · CIERRE / SIGUIENTES PASOS
+     3 columnas (.t3): Decisiones cerradas (.checklist) ·
+     Validaciones pendientes (.qs) · Recomendaciones para Estructura (.gaps).
+═══════════════════════════════════════════════════════════ -->
+<div class="dr-scope page-break">
+<main class="sheet"><header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle cx="9" cy="12" r="6.4" stroke="#1E293B" stroke-width="1.6"/>
+<circle cx="15" cy="12" r="6.4" fill="#534AB7" fill-opacity="0.16" stroke="#534AB7" stroke-width="1.6"/></svg>
+    <div class="brand-tx">
+      <div class="brand-name">{{AGENCY}}</div>
+      <div class="brand-sub">Definición de alcance · Análisis de contenido</div>
+    </div>
+  </div>
+  <div class="meta">
+    <div><div class="meta-k">Cliente</div><div class="meta-v">{{CLIENT}}</div></div>
+    <div><div class="meta-k">Proyecto</div><div class="meta-v">{{PROJECTNAME}}</div></div>
+    <div><div class="meta-k">Próxima fase</div><div class="meta-v">03 · Estructura</div></div>
+    <div><div class="meta-k">Fecha</div><div class="meta-v">{{DATE}}</div></div>
+  </div>
+</header>
+<div class="titlewrap">
+  <div>
+    <div class="kicker">15 · Cierre de alcance y kick-off de Estructura</div>
+    <h1 class="title">Cierre y siguientes pasos</h1>
+    <p class="subtitle">Qué queda decidido, qué falta validar antes de avanzar y cómo arrancar la fase de Estructura.</p>
+  </div>
+  <div class="bignum">15</div>
+</div>
+<div class="rule"></div><section class="body">
+  <div class="t3">
+    <!-- Decisiones cerradas -->
+    <div class="col">
+      <div class="col-h"><span class="cnum">A</span><h2>Decisiones cerradas</h2></div>
+      <p class="col-note">Acuerdos ya tomados que no requieren más validación.</p>
+      <ul class="checklist">
+        <li><span class="ck">{{DECISION_TITLE}}.</span> {{DECISION_DESC}}</li>
+        <li><span class="ck">{{DECISION_TITLE}}.</span> {{DECISION_DESC}}</li>
+        <li><span class="ck">{{DECISION_TITLE}}.</span> {{DECISION_DESC}}</li>
+      </ul>
+    </div>
+    <!-- Validaciones pendientes -->
+    <div class="col">
+      <div class="col-h"><span class="cnum">B</span><h2>Validaciones pendientes</h2></div>
+      <p class="col-note">Debe confirmarse antes de pasar a Estructura.</p>
+      <ol class="qs">
+        <li class="hint">{{PENDING_VALIDATION}}</li>
+        <li class="hint">{{PENDING_VALIDATION}}</li>
+        <li class="hint">{{PENDING_VALIDATION}}</li>
+      </ol>
+    </div>
+    <!-- Recomendaciones para Estructura -->
+    <div class="col">
+      <div class="col-h"><span class="cnum">C</span><h2>Para arrancar Estructura</h2></div>
+      <p class="col-note">Recomendaciones para la siguiente capa de Garrett.</p>
+      <ul class="gaps">
+        <li><span class="gk">{{NEXT_STEP_TITLE}}.</span> <span class="hint">{{NEXT_STEP_DESC}}</span></li>
+        <li><span class="gk">{{NEXT_STEP_TITLE}}.</span> <span class="hint">{{NEXT_STEP_DESC}}</span></li>
+        <li><span class="gk">{{NEXT_STEP_TITLE}}.</span> <span class="hint">{{NEXT_STEP_DESC}}</span></li>
+      </ul>
+    </div>
+  </div>
+</section><footer class="foot">
+  <span class="fl">Confidencial · Documento de trabajo</span>
+  <span class="fc">{{PROJECTNAME}} · Fase 2 (Scope) → Fase 3 (Estructura)</span>
+  <span class="fr">Cierre y siguientes pasos · 15 / 15</span>
+</footer></main>
+</div>
+
+</body>
+</html>
